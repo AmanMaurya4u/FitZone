@@ -19,6 +19,7 @@ export const getAdminAnalytics = asyncHandler(async (req, res) => {
     totalUsers,
     activeMemberships,
     expiredMemberships,
+    totalPayments,
     totalRevenueAgg,
     monthlyRevenueAgg,
     monthlyChartAgg,
@@ -27,6 +28,7 @@ export const getAdminAnalytics = asyncHandler(async (req, res) => {
     User.countDocuments({ role: 'user' }),
     Membership.countDocuments({ status: 'active', expiryDate: { $gt: now } }),
     Membership.countDocuments({ status: 'expired' }),
+    Payment.countDocuments(),
     Payment.aggregate([
       { $match: { status: 'captured' } },
       { $group: { _id: null, total: { $sum: '$amount' } } },
@@ -69,6 +71,7 @@ export const getAdminAnalytics = asyncHandler(async (req, res) => {
       totalUsers,
       activeMemberships,
       expiredMemberships,
+      totalPayments,
       totalRevenue: totalRevenueAgg[0]?.total || 0,
       monthlyRevenue: monthlyRevenueAgg[0]?.total || 0,
     },
