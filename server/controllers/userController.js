@@ -34,10 +34,10 @@ export const updateProfile = asyncHandler(async (req, res, next) => {
   const user = await User.findById(req.user._id);
   if (!user) return next(new AppError('User not found', 404));
 
-  if (fullName !== undefined) user.fullName = fullName.trim();
-  if (mobile !== undefined) user.mobile = mobile.trim();
-  if (gender !== undefined) user.gender = gender;
-  if (fitnessGoal !== undefined) user.fitnessGoal = fitnessGoal.trim();
+  if (fullName !== undefined) user.fullName = String(fullName).trim();
+  if (mobile !== undefined) user.mobile = String(mobile).trim();
+  if (gender !== undefined) user.gender = String(gender);
+  if (fitnessGoal !== undefined) user.fitnessGoal = String(fitnessGoal).trim();
   if (dateOfBirth !== undefined) user.dateOfBirth = dateOfBirth || undefined;
 
   await user.save();
