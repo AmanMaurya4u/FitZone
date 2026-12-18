@@ -1,0 +1,93 @@
+import { Link } from 'react-router-dom';
+import { Dumbbell, Mail, Phone, MapPin, Instagram, Youtube, Twitter } from 'lucide-react';
+
+export default function Footer() {
+  return (
+    <footer className="bg-[#070707] border-t border-white/10 pt-16 pb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+          <div>
+            <Link to="/" className="flex items-center gap-2.5 mb-4">
+              <div className="w-9 h-9 rounded-lg bg-[#C6FF00] text-[#0A0A0A] flex items-center justify-center">
+                <Dumbbell className="w-5 h-5 stroke-[2.4]" />
+              </div>
+              <span className="font-display text-3xl tracking-wider text-white">
+                FIT<span className="text-[#C6FF00]">ZONE</span>
+              </span>
+            </Link>
+            <p className="text-neutral-400 text-sm leading-relaxed mb-5">
+              High-performance strength, conditioning, and recovery club engineered for
+              athletes and everyday lifters committed to building their strongest self.
+            </p>
+            <div className="flex items-center gap-3">
+              {[Instagram, Youtube, Twitter].map((Icon, idx) => (
+                <a
+                  key={idx}
+                  href="#social"
+                  onClick={(e) => e.preventDefault()}
+                  className="w-9 h-9 rounded-lg bg-white/5 hover:bg-[#C6FF00] hover:text-[#0A0A0A] text-neutral-300 flex items-center justify-center transition"
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h4 className="font-display text-xl tracking-wider text-white mb-4">
+              QUICK LINKS
+            </h4>
+            <ul className="space-y-2.5 text-sm text-neutral-400">
+              <li><Link to="/about" className="hover:text-[#C6FF00] transition">About FitZone</Link></li>
+              <li><Link to="/services" className="hover:text-[#C6FF00] transition">Training Programs</Link></li>
+              <li><Link to="/trainers" className="hover:text-[#C6FF00] transition">Expert Trainers</Link></li>
+              <li><Link to="/plans" className="hover:text-[#C6FF00] transition">Membership Plans</Link></li>
+              <li><Link to="/bmi-calculator" className="hover:text-[#C6FF00] transition">BMI Calculator</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-display text-xl tracking-wider text-white mb-4">
+              MEMBERSHIP
+            </h4>
+            <ul className="space-y-2.5 text-sm text-neutral-400">
+              <li><Link to="/plans" className="hover:text-[#C6FF00] transition">Monthly — ₹499</Link></li>
+              <li><Link to="/plans" className="hover:text-[#C6FF00] transition">Half-Yearly — ₹2,994</Link></li>
+              <li><Link to="/plans" className="hover:text-[#C6FF00] transition">Yearly — ₹5,988</Link></li>
+              <li><Link to="/dashboard" className="hover:text-[#C6FF00] transition">Member Dashboard</Link></li>
+              <li><Link to="/login" className="hover:text-[#C6FF00] transition">Member Login</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-display text-xl tracking-wider text-white mb-4">
+              CLUB HOURS & CONTACT
+            </h4>
+            <ul className="space-y-3 text-sm text-neutral-400">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-[#C6FF00] shrink-0 mt-0.5" />
+                <span>24/7 Power District, Indiranagar, Bengaluru 560038</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Phone className="w-4 h-4 text-[#C6FF00] shrink-0" />
+                <span>+91 98765 43210</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Mail className="w-4 h-4 text-[#C6FF00] shrink-0" />
+                <span>support@fitzone.in</span>
+              </li>
+              <li className="text-xs text-neutral-500 pt-1">
+                Mon – Sun: 5:00 AM – 11:00 PM
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+          <p>© {new Date().getFullYear()} FitZone Fitness Club. All rights reserved.</p>
+          <p>Powered by Razorpay Test Mode &amp; MongoDB Atlas</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
