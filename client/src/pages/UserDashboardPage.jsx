@@ -408,6 +408,7 @@ export default function UserDashboardPage() {
                 <thead>
                   <tr className="border-b border-outline text-xs uppercase text-on-surface-secondary">
                     <th className="py-3 pr-4">Receipt #</th>
+                    <th className="py-3 pr-4">Transaction ID</th>
                     <th className="py-3 pr-4">Plan</th>
                     <th className="py-3 pr-4">Amount</th>
                     <th className="py-3 pr-4">Date</th>
@@ -420,6 +421,9 @@ export default function UserDashboardPage() {
                     <tr key={p._id}>
                       <td className="py-3.5 pr-4 font-mono text-xs text-on-surface-secondary">
                         {p.receiptNumber}
+                      </td>
+                      <td className="py-3.5 pr-4 font-mono text-xs text-on-surface-secondary">
+                        {p.razorpayPaymentId || '—'}
                       </td>
                       <td className="py-3.5 pr-4 font-medium text-white">
                         {p.plan?.name || 'Membership'}
