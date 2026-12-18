@@ -1,0 +1,397 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — FitZone</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C6FF00',
+        'on-primary': '#0A0A0A',
+        'primary-hover': '#D9FF78',
+        'primary-container': '#273500',
+        'on-primary-container': '#D9FF78',
+        'surface': '#0A0A0A',
+        'on-surface': '#FFFFFF',
+        'surface-secondary': '#151515',
+        'on-surface-secondary': '#ADABAA',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#FFFFFF',
+        'outline': '#313030',
+        'outline-subtle': '#222222',
+        'text-muted': '#787776',
+        'success': '#8FB900',
+        'on-success': '#0A0A0A',
+        'warning': '#F59E0B',
+        'on-warning': '#0A0A0A',
+        'error': '#FF5449',
+        'on-error': '#0A0A0A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Bebas Neue"', 'sans-serif'],
+        'headline': ['"Bebas Neue"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['80px', { lineHeight: '80px', letterSpacing: '1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '400' }],
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '1.2px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.8px', fontWeight: '400' }],
+        'headline-lg': ['40px', { lineHeight: '44px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.8px', fontWeight: '400' }],
+        'headline-md': ['32px', { lineHeight: '36px', letterSpacing: '0.8px', fontWeight: '400' }],
+        'headline-sm': ['24px', { lineHeight: '28px', letterSpacing: '0.6px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Admin Sidebar -->
+    <aside class="lg:w-64 lg:min-h-[1024px] bg-surface-secondary border-b lg:border-b-0 lg:border-r border-outline flex flex-col justify-between p-gutter-lg shrink-0" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="../home/Home.html" class="flex items-center gap-gutter-sm">
+          <span class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center shadow-[0_0_20px_rgba(198,255,0,0.3)]">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+          </span>
+          <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">FIT<span class="text-primary">ZONE</span></span>
+        </a>
+
+        <nav aria-label="Admin navigation" class="flex flex-row lg:flex-col gap-gutter-xs overflow-x-auto">
+          <a href="#overview" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-DEFAULT bg-primary-container text-primary font-label text-label-lg whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            <span>Overview</span>
+          </a>
+          <a href="#users" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-DEFAULT text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated font-label text-label-lg whitespace-nowrap transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span>User Management</span>
+          </a>
+          <a href="#memberships" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-DEFAULT text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated font-label text-label-lg whitespace-nowrap transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">card_membership</span>
+            <span>Memberships</span>
+          </a>
+          <a href="#transactions" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-DEFAULT text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated font-label text-label-lg whitespace-nowrap transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span>Payments</span>
+          </a>
+          <a href="#enquiries" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-DEFAULT text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated font-label text-label-lg whitespace-nowrap transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+            <span>Enquiries</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Admin Profile & Logout -->
+      <div class="hidden lg:flex flex-col gap-gutter-md pt-gutter-lg border-t border-outline-subtle">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md">SA</div>
+          <div>
+            <p class="font-title text-title-md text-on-surface">Siddharth Rao</p>
+            <p class="font-body text-body-sm text-on-surface-secondary">Club Director</p>
+          </div>
+        </div>
+        <a href="../login/Login.html" class="flex items-center gap-gutter-sm px-gutter-md py-2 rounded-DEFAULT text-error hover:bg-surface-elevated font-label text-label-md transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Admin Main Content -->
+    <main class="flex-1 p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-xl max-w-7xl">
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-lg border-b border-outline">
+        <div>
+          <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface" data-design-text-token="headline-lg">CLUB MANAGEMENT DASHBOARD</h1>
+          <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">Real-time overview of memberships, Razorpay revenue, and enquiries.</p>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Live Sync • Dec 2026</span>
+          <a href="../login/Login.html" class="lg:hidden px-3 py-1.5 rounded-DEFAULT border border-outline text-error font-label text-label-sm">Logout</a>
+        </div>
+      </header>
+
+      <!-- 4 KPI Cards -->
+      <section id="overview" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-secondary border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-secondary uppercase">Total Registered Users</span>
+          <span class="font-headline text-display-lg text-on-surface tabular-nums">4,842</span>
+          <span class="font-body text-body-sm text-primary">+12.4% vs last month</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-secondary border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-secondary uppercase">Active Memberships</span>
+          <span class="font-headline text-display-lg text-primary tabular-nums">3,918</span>
+          <span class="font-body text-body-sm text-on-surface-secondary">80.9% active ratio</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-secondary border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-secondary uppercase">Expired Memberships</span>
+          <span class="font-headline text-display-lg text-error tabular-nums">924</span>
+          <span class="font-body text-body-sm text-on-surface-secondary">148 due for renewal</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-secondary border border-primary/40 rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-secondary uppercase">Total Revenue (INR)</span>
+          <span class="font-headline text-display-lg text-primary tabular-nums">₹14,82,450</span>
+          <span class="font-body text-body-sm text-on-surface-secondary">Razorpay settled</span>
+        </article>
+      </section>
+
+      <!-- Monthly Revenue Chart + Recent Transactions -->
+      <section id="transactions" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <!-- Monthly Revenue Chart -->
+        <div class="lg:col-span-7 bg-surface-secondary border border-outline rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface">MONTHLY REVENUE (INR)</h2>
+              <p class="font-body text-body-sm text-on-surface-secondary">Jul – Dec 2026 gross collections</p>
+            </div>
+            <span class="font-label text-label-md text-primary tabular-nums">Peak: ₹2,94,000</span>
+          </div>
+
+          <div class="grid grid-cols-6 gap-gutter-md items-end h-52 pt-gutter-md">
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+              <div class="w-full rounded-t-sm bg-surface-elevated border border-outline" style="height: 55%;"></div>
+              <span class="font-label text-label-sm text-on-surface-secondary">Jul</span>
+            </div>
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+              <div class="w-full rounded-t-sm bg-surface-elevated border border-outline" style="height: 64%;"></div>
+              <span class="font-label text-label-sm text-on-surface-secondary">Aug</span>
+            </div>
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+              <div class="w-full rounded-t-sm bg-surface-elevated border border-outline" style="height: 72%;"></div>
+              <span class="font-label text-label-sm text-on-surface-secondary">Sep</span>
+            </div>
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+              <div class="w-full rounded-t-sm bg-primary/70" style="height: 82%;"></div>
+              <span class="font-label text-label-sm text-on-surface-secondary">Oct</span>
+            </div>
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+              <div class="w-full rounded-t-sm bg-primary/85" style="height: 90%;"></div>
+              <span class="font-label text-label-sm text-on-surface-secondary">Nov</span>
+            </div>
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+              <div class="w-full rounded-t-sm bg-primary shadow-[0_0_20px_rgba(198,255,0,0.3)]" style="height: 100%;"></div>
+              <span class="font-label text-label-sm text-primary">Dec</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions & Payment Management -->
+        <div class="lg:col-span-5 bg-surface-secondary border border-outline rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-on-surface">RECENT TRANSACTIONS</h2>
+          <div class="flex flex-col divide-y divide-outline-subtle">
+            <div class="py-3 flex items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-title text-title-md text-on-surface">Arjun Mehta</p>
+                <p class="font-mono text-mono-md text-on-surface-secondary">Half-Yearly • pay_Rz94Kp</p>
+              </div>
+              <div class="text-right">
+                <p class="font-body text-body-md text-primary font-semibold tabular-nums">₹2,994</p>
+                <span class="font-label text-label-sm text-on-primary-container bg-primary-container px-2 py-0.5 rounded-full">Paid</span>
+              </div>
+            </div>
+            <div class="py-3 flex items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-title text-title-md text-on-surface">Priya Sharma</p>
+                <p class="font-mono text-mono-md text-on-surface-secondary">Yearly • pay_Rz91Lm</p>
+              </div>
+              <div class="text-right">
+                <p class="font-body text-body-md text-primary font-semibold tabular-nums">₹5,988</p>
+                <span class="font-label text-label-sm text-on-primary-container bg-primary-container px-2 py-0.5 rounded-full">Paid</span>
+              </div>
+            </div>
+            <div class="py-3 flex items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-title text-title-md text-on-surface">Rohan Verma</p>
+                <p class="font-mono text-mono-md text-on-surface-secondary">Monthly • pay_Rz88Xt</p>
+              </div>
+              <div class="text-right">
+                <p class="font-body text-body-md text-on-surface font-semibold tabular-nums">₹499</p>
+                <span class="font-label text-label-sm text-on-warning bg-warning px-2 py-0.5 rounded-full">Pending</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- User & Membership Management Table with Search and Filters -->
+      <section id="users" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-on-surface">USER &amp; MEMBERSHIP MANAGEMENT</h2>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-secondary text-title-md" aria-hidden="true">search</span>
+              <input id="admin-search" type="search" placeholder="Search member..." class="rounded-DEFAULT bg-surface-secondary border border-outline pl-10 pr-gutter-md py-2 font-body text-body-sm text-on-surface placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+            <select id="admin-filter" aria-label="Filter by status" class="rounded-DEFAULT bg-surface-secondary border border-outline px-gutter-md py-2 font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+              <option value="all">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="expired">Expired</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="w-full overflow-x-auto bg-surface-secondary border border-outline rounded-lg">
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline bg-surface-elevated">
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-md text-on-surface-secondary uppercase">Member</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-md text-on-surface-secondary uppercase">Plan</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-md text-on-surface-secondary uppercase">Expiry</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-md text-on-surface-secondary uppercase">Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-body" class="divide-y divide-outline-subtle">
+                <tr data-status="active" class="admin-user-row hover:bg-surface-elevated/60">
+                  <td class="py-3.5 px-gutter-md font-body text-body-md text-on-surface">Arjun Mehta</td>
+                  <td class="py-3.5 px-gutter-md font-body text-body-md text-on-surface-secondary">Half-Yearly (₹2,994)</td>
+                  <td class="py-3.5 px-gutter-md font-body text-body-md text-on-surface-secondary tabular-nums">12 Apr 2027</td>
+                  <td class="py-3.5 px-gutter-md"><span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Active</span></td>
+                </tr>
+                <tr data-status="active" class="admin-user-row hover:bg-surface-elevated/60">
+                  <td class="py-3.5 px-gutter-md font-body text-body-md text-on-surface">Priya Sharma</td>
+                  <td class="py-3.5 px-gutter-md font-body text-body-md text-on-surface-secondary">Yearly (₹5,988)</td>
+                  <td class="py-3.5 px-gutter-md font-body text-body-md text-on-surface-secondary tabular-nums">04 Dec 2027</td>
+                  <td class="py-3.5 px-gutter-md"><span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Active</span></td>
+                </tr>
+                <tr data-status="expired" class="admin-user-row hover:bg-surface-elevated/60">
+                  <td class="py-3.5 px-gutter-md font-body text-body-md text-on-surface">Devansh Kapoor</td>
+                  <td class="py-3.5 px-gutter-md font-body text-body-md text-on-surface-secondary">Monthly (₹499)</td>
+                  <td class="py-3.5 px-gutter-md font-body text-body-md text-on-surface-secondary tabular-nums">01 Dec 2026</td>
+                  <td class="py-3.5 px-gutter-md"><span class="px-2.5 py-0.5 rounded-full bg-error text-on-error font-label text-label-sm">Expired</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Membership Plans Summary & Contact Enquiries -->
+      <section id="memberships" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+        <div class="bg-surface-secondary border border-outline rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-on-surface">MEMBERSHIP TIERS</h2>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between p-gutter-md rounded-lg bg-surface border border-outline">
+              <span class="font-title text-title-md text-on-surface">Monthly (1 Month)</span>
+              <span class="font-label text-label-lg text-primary tabular-nums">₹499 • 812 active</span>
+            </div>
+            <div class="flex items-center justify-between p-gutter-md rounded-lg bg-surface border border-primary/50">
+              <span class="font-title text-title-md text-on-surface">Half-Yearly (6 Months • Recommended)</span>
+              <span class="font-label text-label-lg text-primary tabular-nums">₹2,994 • 1,940 active</span>
+            </div>
+            <div class="flex items-center justify-between p-gutter-md rounded-lg bg-surface border border-outline">
+              <span class="font-title text-title-md text-on-surface">Yearly (12 Months)</span>
+              <span class="font-label text-label-lg text-primary tabular-nums">₹5,988 • 1,166 active</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="enquiries" class="bg-surface-secondary border border-outline rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-on-surface">CONTACT ENQUIRIES</h2>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="p-gutter-md rounded-lg bg-surface border border-outline flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-on-surface">Neha Kulkarni</span>
+                <span class="font-label text-label-sm text-primary">2h ago</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-secondary">Interested in Half-Yearly plan and morning personal training availability.</p>
+            </div>
+            <div class="p-gutter-md rounded-lg bg-surface border border-outline flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-on-surface">Siddharth Jain</span>
+                <span class="font-label text-label-sm text-on-surface-secondary">Yesterday</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-secondary">Requesting corporate group membership quote for 15 employees.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('admin-search');
+    const filterSelect = document.getElementById('admin-filter');
+    const rows = document.querySelectorAll('.admin-user-row');
+
+    function filterTable() {
+      const q = (searchInput?.value || '').toLowerCase();
+      const status = filterSelect?.value || 'all';
+      rows.forEach((row) => {
+        const text = row.textContent.toLowerCase();
+        const rowStatus = row.dataset.status;
+        const matchesQuery = text.includes(q);
+        const matchesStatus = status === 'all' || rowStatus === status;
+        if (matchesQuery && matchesStatus) {
+          row.removeAttribute('hidden');
+        } else {
+          row.setAttribute('hidden', '');
+        }
+      });
+    }
+
+    searchInput?.addEventListener('input', filterTable);
+    filterSelect?.addEventListener('change', filterTable);
+  </script>
+
+
+</body></html>

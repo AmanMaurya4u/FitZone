@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — FitZone</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C6FF00',
+        'on-primary': '#0A0A0A',
+        'primary-hover': '#D9FF78',
+        'primary-container': '#273500',
+        'on-primary-container': '#D9FF78',
+        'surface': '#0A0A0A',
+        'on-surface': '#FFFFFF',
+        'surface-secondary': '#151515',
+        'on-surface-secondary': '#ADABAA',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#FFFFFF',
+        'outline': '#313030',
+        'outline-subtle': '#222222',
+        'text-muted': '#787776',
+        'success': '#8FB900',
+        'on-success': '#0A0A0A',
+        'warning': '#F59E0B',
+        'on-warning': '#0A0A0A',
+        'error': '#FF5449',
+        'on-error': '#0A0A0A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Bebas Neue"', 'sans-serif'],
+        'headline': ['"Bebas Neue"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['80px', { lineHeight: '80px', letterSpacing: '1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '400' }],
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '1.2px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.8px', fontWeight: '400' }],
+        'headline-lg': ['40px', { lineHeight: '44px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.8px', fontWeight: '400' }],
+        'headline-md': ['32px', { lineHeight: '36px', letterSpacing: '0.8px', fontWeight: '400' }],
+        'headline-sm': ['24px', { lineHeight: '28px', letterSpacing: '0.6px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="relative min-h-[1024px] flex items-center justify-center p-gutter-md lg:p-gutter-xl overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAm5SKqRm5SN2xKWvDtG_VKY9QGYzW7XePDDSXTiyyeE0t_EkqKNzHzwrwC7ekFNAEdaD2wUMkobweDtNec2Cc1xmSarFZRTpn2jq3kWTYoC0ts4rSLaf5epFzVZwMj6RJ8D4eROy76R3pDR57tcqdPSZkWrXUv4fTm4k630eikBi8hS1u5S3UmgB3JgfGGwZnNvCLnXOrZh-iUFQLnznMn-L3k-iZXOSLz7YPocqd4NA" alt="FitZone dark gym floor" class="absolute inset-0 w-full h-full object-cover">
+    <div class="absolute inset-0 bg-surface/80"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/65 to-surface/85"></div>
+
+    <main class="relative z-10 w-full max-w-lg bg-surface-secondary/95 border border-outline rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-col items-center text-center gap-gutter-sm">
+        <a href="../home/Home.html" class="flex items-center gap-gutter-sm">
+          <span class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center shadow-[0_0_20px_rgba(198,255,0,0.3)]">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+          </span>
+          <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">FIT<span class="text-primary">ZONE</span></span>
+        </a>
+        <h1 class="font-headline text-headline-lg text-on-surface pt-gutter-xs" data-design-text-token="headline-lg">CREATE YOUR ACCOUNT</h1>
+        <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">Join FitZone to unlock memberships, class bookings, and progress tracking.</p>
+      </div>
+
+      <form action="../user-dashboard/UserDashboard.html" class="flex flex-col gap-gutter-md">
+        <!-- Full Name -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Full Name</span>
+          <input type="text" required placeholder="Arjun Mehta" class="w-full rounded-DEFAULT bg-surface-elevated border border-outline px-gutter-md py-3 font-body text-body-md text-on-surface placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+        </label>
+
+        <!-- Email & Mobile -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email Address</span>
+            <input type="email" required inputmode="email" placeholder="arjun@fitzone.in" class="w-full rounded-DEFAULT bg-surface-elevated border border-outline px-gutter-md py-3 font-body text-body-md text-on-surface placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Mobile Number</span>
+            <input type="tel" required inputmode="numeric" placeholder="+91 98765 43210" class="w-full rounded-DEFAULT bg-surface-elevated border border-outline px-gutter-md py-3 font-body text-body-md text-on-surface placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+        </div>
+
+        <!-- Password & Confirm Password -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</span>
+            <input type="password" required autocomplete="new-password" placeholder="Create password" class="w-full rounded-DEFAULT bg-surface-elevated border border-outline px-gutter-md py-3 font-body text-body-md text-on-surface placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Confirm Password</span>
+            <input type="password" required autocomplete="new-password" placeholder="Confirm password" class="w-full rounded-DEFAULT bg-surface-elevated border border-outline px-gutter-md py-3 font-body text-body-md text-on-surface placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+        </div>
+
+        <!-- Terms and Conditions -->
+        <label class="flex items-start gap-gutter-sm cursor-pointer pt-gutter-xs">
+          <input type="checkbox" required class="mt-0.5 rounded-sm bg-surface-elevated border-outline text-primary focus:ring-primary">
+          <span class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">
+            I agree to the <a href="#terms" class="text-primary hover:underline">Terms and Conditions</a> and FitZone Club Safety Policy.
+          </span>
+        </label>
+
+        <!-- Create Account Button -->
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm py-3.5 px-gutter-lg rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg shadow-[0_0_24px_rgba(198,255,0,0.28)] hover:bg-primary-hover transition-all duration-state-change">
+          <span data-design-text-token="label-lg">Create Account</span>
+        </button>
+      </form>
+
+      <div class="pt-gutter-md border-t border-outline-subtle text-center">
+        <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">
+          Already a member?
+          <a href="../login/Login.html" class="font-label text-label-md text-primary hover:underline ml-1" data-design-text-token="label-md">Login here</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+
+
+</body></html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — FitZone</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C6FF00',
+        'on-primary': '#0A0A0A',
+        'primary-hover': '#D9FF78',
+        'primary-container': '#273500',
+        'on-primary-container': '#D9FF78',
+        'surface': '#0A0A0A',
+        'on-surface': '#FFFFFF',
+        'surface-secondary': '#151515',
+        'on-surface-secondary': '#ADABAA',
+        'surface-elevated': '#1C1B1B',
+        'on-surface-elevated': '#FFFFFF',
+        'outline': '#313030',
+        'outline-subtle': '#222222',
+        'text-muted': '#787776',
+        'success': '#8FB900',
+        'on-success': '#0A0A0A',
+        'warning': '#F59E0B',
+        'on-warning': '#0A0A0A',
+        'error': '#FF5449',
+        'on-error': '#0A0A0A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Bebas Neue"', 'sans-serif'],
+        'headline': ['"Bebas Neue"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['80px', { lineHeight: '80px', letterSpacing: '1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '400' }],
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '1.2px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.8px', fontWeight: '400' }],
+        'headline-lg': ['40px', { lineHeight: '44px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.8px', fontWeight: '400' }],
+        'headline-md': ['32px', { lineHeight: '36px', letterSpacing: '0.8px', fontWeight: '400' }],
+        'headline-sm': ['24px', { lineHeight: '28px', letterSpacing: '0.6px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Task Flow Header -->
+    <header class="bg-surface-secondary border-b border-outline">
+      <div class="max-w-5xl mx-auto px-gutter-md lg:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
+        <a href="../membership/Membership.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface-secondary hover:text-primary transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-lg">Back to Plans</span>
+        </a>
+        <a href="../home/Home.html" class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-8 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+          </span>
+          <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">FIT<span class="text-primary">ZONE</span></span>
+        </a>
+        <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-secondary">
+          <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">verified_user</span>
+          <span>Razorpay Secured</span>
+        </span>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl mx-auto w-full px-gutter-md lg:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+      <!-- State Preview Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md bg-surface-secondary border border-outline rounded-lg p-gutter-md">
+        <span class="font-label text-label-md text-on-surface-secondary uppercase" data-design-text-token="label-md">Payment State Preview</span>
+        <div class="flex flex-wrap items-center gap-gutter-xs">
+          <button type="button" data-state="checkout" class="state-btn px-3 py-1.5 rounded-DEFAULT bg-primary text-on-primary font-label text-label-sm">Checkout</button>
+          <button type="button" data-state="success" class="state-btn px-3 py-1.5 rounded-DEFAULT bg-surface-elevated text-on-surface-secondary hover:text-on-surface font-label text-label-sm">Payment Success</button>
+          <button type="button" data-state="pending" class="state-btn px-3 py-1.5 rounded-DEFAULT bg-surface-elevated text-on-surface-secondary hover:text-on-surface font-label text-label-sm">Payment Pending</button>
+          <button type="button" data-state="failed" class="state-btn px-3 py-1.5 rounded-DEFAULT bg-surface-elevated text-on-surface-secondary hover:text-on-surface font-label text-label-sm">Payment Failed</button>
+        </div>
+      </div>
+
+      <!-- STATE 1: Checkout Form & Summary -->
+      <section id="state-checkout" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Customer Details -->
+        <div class="lg:col-span-7 bg-surface-secondary border border-outline rounded-xl p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">CUSTOMER DETAILS</h1>
+          <form class="flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Full Name</span>
+              <input type="text" value="Arjun Mehta" class="w-full rounded-DEFAULT bg-surface-elevated border border-outline px-gutter-md py-3 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email Address</span>
+                <input type="email" value="arjun.mehta@fitzone.in" class="w-full rounded-DEFAULT bg-surface-elevated border border-outline px-gutter-md py-3 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Mobile Number</span>
+                <input type="tel" value="+91 98765 43210" class="w-full rounded-DEFAULT bg-surface-elevated border border-outline px-gutter-md py-3 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+              </label>
+            </div>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Select Membership Plan</span>
+              <select id="plan-select" class="w-full rounded-DEFAULT bg-surface-elevated border border-outline px-gutter-md py-3 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                <option value="monthly">Monthly Membership — ₹499 (1 Month)</option>
+                <option value="half-yearly" selected>Half-Yearly Membership — ₹2,994 (6 Months • Recommended)</option>
+                <option value="yearly">Yearly Membership — ₹5,988 (12 Months)</option>
+              </select>
+            </label>
+          </form>
+        </div>
+
+        <!-- Order Summary -->
+        <aside class="lg:col-span-5 bg-surface-elevated border border-primary/50 rounded-xl p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">ORDER SUMMARY</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm uppercase">Recommended</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-outline">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-secondary">Selected Plan</span>
+              <span id="summary-plan" class="font-title text-title-md text-on-surface">Half-Yearly Membership</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-secondary">Membership Duration</span>
+              <span id="summary-duration" class="font-body text-body-md text-on-surface">6 Months</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-secondary">GST &amp; Club Fee</span>
+              <span class="font-body text-body-md text-primary">Included</span>
+            </div>
+          </div>
+
+          <div class="flex items-baseline justify-between">
+            <span class="font-title text-title-lg text-on-surface">Total Amount (INR)</span>
+            <span id="summary-amount" class="font-headline text-display-lg text-primary tabular-nums">₹2,994</span>
+          </div>
+
+          <button id="razorpay-pay-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm py-3.5 px-gutter-lg rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg shadow-[0_0_24px_rgba(198,255,0,0.3)] hover:bg-primary-hover transition-all duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+            <span data-design-text-token="label-lg">Proceed to Pay with Razorpay</span>
+          </button>
+
+          <p class="font-body text-body-sm text-on-surface-secondary text-center" data-design-text-token="body-sm">
+            Supports UPI, Cards, NetBanking &amp; Wallets via Razorpay Checkout.
+          </p>
+        </aside>
+      </section>
+
+      <!-- STATE 2: Payment Success Screen -->
+      <section id="state-success" hidden class="max-w-lg mx-auto w-full bg-surface-secondary border border-primary rounded-xl p-gutter-xl text-center flex flex-col items-center gap-gutter-md shadow-[0_0_36px_rgba(198,255,0,0.15)]">
+        <span class="w-16 h-16 rounded-full bg-primary-container text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">check_circle</span>
+        </span>
+        <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">PAYMENT SUCCESSFUL</h2>
+        <p class="font-body text-body-md text-on-surface-secondary" data-design-text-token="body-md">
+          Your Half-Yearly Membership (₹2,994) is now active. Your digital club pass is ready in your dashboard.
+        </p>
+        <div class="w-full bg-surface border border-outline rounded-lg p-gutter-md flex justify-between font-mono text-mono-md text-on-surface-secondary tabular-nums">
+          <span>Txn ID: pay_Rz94Kp812</span>
+          <span class="text-primary">₹2,994 INR</span>
+        </div>
+        <a href="../user-dashboard/UserDashboard.html" class="w-full py-3.5 px-gutter-lg rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors" data-design-text-token="label-lg">Go to Member Dashboard</a>
+      </section>
+
+      <!-- STATE 3: Payment Pending Screen -->
+      <section id="state-pending" hidden class="max-w-lg mx-auto w-full bg-surface-secondary border border-warning rounded-xl p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+        <span class="w-16 h-16 rounded-full bg-warning/20 text-warning flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">hourglass_top</span>
+        </span>
+        <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">PAYMENT PENDING</h2>
+        <p class="font-body text-body-md text-on-surface-secondary" data-design-text-token="body-md">
+          We are awaiting confirmation from your bank or UPI app for ₹2,994. Do not close this window; status updates automatically.
+        </p>
+        <div class="w-full bg-surface border border-outline rounded-lg p-gutter-md flex justify-between font-mono text-mono-md text-on-surface-secondary tabular-nums">
+          <span>Order: order_FZ2026_991</span>
+          <span class="text-warning">Processing</span>
+        </div>
+        <button type="button" data-state-jump="checkout" class="w-full py-3.5 px-gutter-lg rounded-DEFAULT bg-surface-elevated border border-outline text-on-surface font-label text-label-lg hover:border-primary transition-colors" data-design-text-token="label-lg">Check Status Again</button>
+      </section>
+
+      <!-- STATE 4: Payment Failed Screen -->
+      <section id="state-failed" hidden class="max-w-lg mx-auto w-full bg-surface-secondary border border-error rounded-xl p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+        <span class="w-16 h-16 rounded-full bg-error/20 text-error flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">error</span>
+        </span>
+        <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">PAYMENT FAILED</h2>
+        <p class="font-body text-body-md text-on-surface-secondary" data-design-text-token="body-md">
+          Your Razorpay transaction of ₹2,994 could not be completed due to a bank timeout. No amount was deducted.
+        </p>
+        <div class="w-full bg-surface border border-outline rounded-lg p-gutter-md flex justify-between font-mono text-mono-md text-on-surface-secondary tabular-nums">
+          <span>Error: GATEWAY_TIMEOUT</span>
+          <span class="text-error">Declined</span>
+        </div>
+        <button type="button" data-state-jump="checkout" class="w-full py-3.5 px-gutter-lg rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors" data-design-text-token="label-lg">Retry Payment</button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const plans = {
+      'monthly': { name: 'Monthly Membership', duration: '1 Month', amount: '₹499' },
+      'half-yearly': { name: 'Half-Yearly Membership', duration: '6 Months', amount: '₹2,994' },
+      'yearly': { name: 'Yearly Membership', duration: '12 Months', amount: '₹5,988' }
+    };
+
+    const planSelect = document.getElementById('plan-select');
+    planSelect?.addEventListener('change', (e) => {
+      const p = plans[e.target.value];
+      if (p) {
+        document.getElementById('summary-plan').textContent = p.name;
+        document.getElementById('summary-duration').textContent = p.duration;
+        document.getElementById('summary-amount').textContent = p.amount;
+      }
+    });
+
+    const statePanels = {
+      checkout: document.getElementById('state-checkout'),
+      success: document.getElementById('state-success'),
+      pending: document.getElementById('state-pending'),
+      failed: document.getElementById('state-failed')
+    };
+
+    function showState(target) {
+      Object.values(statePanels).forEach((el) => el.setAttribute('hidden', ''));
+      statePanels[target]?.removeAttribute('hidden');
+      document.querySelectorAll('.state-btn').forEach((btn) => {
+        if (btn.dataset.state === target) {
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('bg-surface-elevated', 'text-on-surface-secondary');
+        } else {
+          btn.classList.remove('bg-primary', 'text-on-primary');
+          btn.classList.add('bg-surface-elevated', 'text-on-surface-secondary');
+        }
+      });
+    }
+
+    document.querySelectorAll('.state-btn').forEach((btn) => {
+      btn.addEventListener('click', () => showState(btn.dataset.state));
+    });
+
+    document.querySelectorAll('[data-state-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => showState(btn.dataset.stateJump));
+    });
+
+    document.getElementById('razorpay-pay-btn')?.addEventListener('click', () => showState('success'));
+  </script>
+
+
+</body></html>
