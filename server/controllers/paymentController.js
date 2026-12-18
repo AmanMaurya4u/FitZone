@@ -111,13 +111,15 @@ export const verifyPayment = asyncHandler(async (req, res, next) => {
     });
   }
 
-  // 1. Verify HMAC SHA256 signature
+  // 1. Verify HMAC SHA256 signature (timing-safe)
   const generatedSignature = crypto
     .createHmac('sha256', keySecret)
     .update(`${razorpay_order_id}|${razorpay_payment_id}`)
     .digest('hex');
 
-  if (generatedSignature !== razorpay_signature) {
+  const sigBufA = Buffer.from(generatedSignature, 'utf8');
+  const sigBufB = Buffer.from(String(razorpay_signature), 'utf8');
+  if (sigBufA.length !== sigBufB.length || !crypto.timingSafeEqual(sigBufA, sigBufB)) {
     payment.status = 'failed';
     payment.failureReason = 'Invalid payment signature';
     await payment.save();
@@ -214,7 +216,9 @@ export const razorpayWebhook = asyncHandler(async (req, res) => {
     .update(req.body) // raw Buffer
     .digest('hex');
 
-  if (expectedSignature !== signature) {
+  const whBufA = Buffer.from(expectedSignature, 'utf8');
+  const whBufB = Buffer.from(String(signature), 'utf8');
+  if (whBufA.length !== whBufB.length || !crypto.timingSafeEqual(whBufA, whBufB)) {
     return res.status(400).json({ success: false, message: 'Invalid webhook signature.' });
   }
 
