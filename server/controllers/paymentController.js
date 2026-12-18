@@ -1,0 +1,277 @@
+import crypto from 'crypto';
+import MembershipPlan from '../models/MembershipPlan.js';
+import Payment from '../models/Payment.js';
+import Membership from '../models/Membership.js';
+import { getRazorpayClient } from '../config/razorpay.js';
+import { AppError, asyncHandler } from '../middleware/errorMiddleware.js';
+import { activateMembershipForPayment } from '../utils/membershipHelper.js';
+import { streamPaymentReceiptPDF } from '../utils/receiptGenerator.js';
+
+const generateReceiptNumber = () =>
+  `FZ-${Date.now().toString(36).toUpperCase()}-${crypto
+    .randomBytes(2)
+    .toString('hex')
+    .toUpperCase()}`;
+
+export const createOrder = asyncHandler(async (req, res, next) => {
+  const { planId } = req.body;
+  if (!planId) {
+    return next(new AppError('Membership plan ID is required.', 400));
+  }
+
+  const plan = await MembershipPlan.findById(planId);
+  if (!plan || !plan.isActive) {
+    return next(new AppError('Selected membership plan is not available.', 404));
+  }
+
+  const razorpay = getRazorpayClient();
+  if (!razorpay) {
+    return next(
+      new AppError(
+        'Razorpay Test Mode credentials are not configured on the server. See docs/CONFIGURATION_GUIDE.md.',
+        503
+      )
+    );
+  }
+
+  const receiptNumber = generateReceiptNumber();
+  const amountInPaise = Math.round(plan.price * 100);
+
+  const order = await razorpay.orders.create({
+    amount: amountInPaise,
+    currency: 'INR',
+    receipt: receiptNumber,
+    payment_capture: 1,
+    notes: {
+      userId: req.user._id.toString(),
+      planId: plan._id.toString(),
+      planName: plan.name,
+    },
+  });
+
+  const payment = await Payment.create({
+    user: req.user._id,
+    plan: plan._id,
+    razorpayOrderId: order.id,
+    amount: plan.price,
+    currency: 'INR',
+    status: 'created',
+    receiptNumber,
+  });
+
+  res.status(201).json({
+    success: true,
+    order: {
+      id: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      receipt: receiptNumber,
+    },
+    paymentId: payment._id,
+    keyId: process.env.RAZORPAY_KEY_ID,
+    plan: {
+      _id: plan._id,
+      name: plan.name,
+      durationMonths: plan.durationMonths,
+      price: plan.price,
+    },
+  });
+});
+
+export const verifyPayment = asyncHandler(async (req, res, next) => {
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+
+  if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    return next(new AppError('Missing Razorpay payment verification parameters.', 400));
+  }
+
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  const razorpay = getRazorpayClient();
+  if (!keySecret || !razorpay) {
+    return next(new AppError('Razorpay is not configured on the server.', 503));
+  }
+
+  const payment = await Payment.findOne({ razorpayOrderId: razorpay_order_id });
+  if (!payment) {
+    return next(new AppError('Payment order not found.', 404));
+  }
+
+  if (payment.user.toString() !== req.user._id.toString()) {
+    return next(new AppError('Unauthorized payment verification attempt.', 403));
+  }
+
+  // Idempotency: if already captured & activated, return existing state
+  if (payment.status === 'captured' && payment.membershipActivated) {
+    const existingMembership = await Membership.findOne({ payment: payment._id }).populate('plan');
+    return res.status(200).json({
+      success: true,
+      message: 'Payment already verified and membership active.',
+      payment,
+      membership: existingMembership,
+    });
+  }
+
+  // 1. Verify HMAC SHA256 signature
+  const generatedSignature = crypto
+    .createHmac('sha256', keySecret)
+    .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+    .digest('hex');
+
+  if (generatedSignature !== razorpay_signature) {
+    payment.status = 'failed';
+    payment.failureReason = 'Invalid payment signature';
+    await payment.save();
+    return next(new AppError('Payment signature verification failed.', 400));
+  }
+
+  // 2. Fetch payment directly from Razorpay API to confirm captured status and amount
+  const rzpPayment = await razorpay.payments.fetch(razorpay_payment_id);
+  const expectedPaise = Math.round(payment.amount * 100);
+
+  if (rzpPayment.order_id !== razorpay_order_id) {
+    return next(new AppError('Order ID mismatch with Razorpay record.', 400));
+  }
+
+  if (rzpPayment.amount !== expectedPaise || rzpPayment.currency !== 'INR') {
+    return next(new AppError('Payment amount mismatch detected.', 400));
+  }
+
+  if (rzpPayment.status !== 'captured') {
+    payment.status = rzpPayment.status === 'failed' ? 'failed' : 'pending';
+    payment.razorpayPaymentId = razorpay_payment_id;
+    await payment.save();
+    return res.status(202).json({
+      success: false,
+      status: payment.status,
+      message: `Payment is currently ${payment.status}.`,
+      payment,
+    });
+  }
+
+  // 3. Prevent duplicate razorpayPaymentId usage
+  const duplicatePayment = await Payment.findOne({
+    razorpayPaymentId: razorpay_payment_id,
+    _id: { $ne: payment._id },
+  });
+  if (duplicatePayment) {
+    return next(new AppError('Duplicate Razorpay payment ID detected.', 409));
+  }
+
+  payment.razorpayPaymentId = razorpay_payment_id;
+  payment.razorpaySignature = razorpay_signature;
+  payment.status = 'captured';
+  payment.method = rzpPayment.method || 'razorpay';
+  payment.paidAt = new Date();
+  await payment.save();
+
+  const plan = await MembershipPlan.findById(payment.plan);
+  if (!plan) {
+    return next(new AppError('Associated membership plan not found.', 404));
+  }
+
+  const membership = await activateMembershipForPayment({
+    userId: req.user._id,
+    plan,
+    payment,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: 'Payment verified and membership activated!',
+    payment,
+    membership,
+  });
+});
+
+export const markPaymentFailed = asyncHandler(async (req, res, next) => {
+  const { razorpay_order_id, reason } = req.body;
+  const payment = await Payment.findOne({
+    razorpayOrderId: razorpay_order_id,
+    user: req.user._id,
+  });
+
+  if (!payment) return next(new AppError('Payment record not found.', 404));
+
+  if (payment.status !== 'captured') {
+    payment.status = 'failed';
+    payment.failureReason = reason || 'Payment cancelled or failed by user';
+    await payment.save();
+  }
+
+  res.status(200).json({ success: true, payment });
+});
+
+export const razorpayWebhook = asyncHandler(async (req, res) => {
+  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  const signature = req.headers['x-razorpay-signature'];
+
+  if (!webhookSecret || !signature) {
+    return res.status(400).json({ success: false, message: 'Webhook signature missing.' });
+  }
+
+  const expectedSignature = crypto
+    .createHmac('sha256', webhookSecret)
+    .update(req.body) // raw Buffer
+    .digest('hex');
+
+  if (expectedSignature !== signature) {
+    return res.status(400).json({ success: false, message: 'Invalid webhook signature.' });
+  }
+
+  const event = JSON.parse(req.body.toString('utf8'));
+  const entity = event?.payload?.payment?.entity;
+
+  if (entity?.order_id) {
+    const payment = await Payment.findOne({ razorpayOrderId: entity.order_id });
+    if (payment) {
+      if (event.event === 'payment.captured' && !payment.membershipActivated) {
+        payment.razorpayPaymentId = entity.id;
+        payment.status = 'captured';
+        payment.method = entity.method || 'razorpay';
+        payment.paidAt = new Date();
+        await payment.save();
+
+        const plan = await MembershipPlan.findById(payment.plan);
+        if (plan) {
+          await activateMembershipForPayment({
+            userId: payment.user,
+            plan,
+            payment,
+          });
+        }
+      } else if (event.event === 'payment.failed' && payment.status !== 'captured') {
+        payment.status = 'failed';
+        payment.failureReason = entity.error_description || 'Webhook reported payment failure';
+        await payment.save();
+      }
+    }
+  }
+
+  res.status(200).json({ received: true });
+});
+
+export const downloadReceipt = asyncHandler(async (req, res, next) => {
+  const payment = await Payment.findById(req.params.id)
+    .populate('user', 'fullName email mobile')
+    .populate('plan', 'name durationMonths price');
+
+  if (!payment) return next(new AppError('Payment not found.', 404));
+
+  const isOwner = payment.user._id.toString() === req.user._id.toString();
+  if (!isOwner && req.user.role !== 'admin') {
+    return next(new AppError('Unauthorized to download this receipt.', 403));
+  }
+
+  if (payment.status !== 'captured') {
+    return next(new AppError('Receipt is only available for captured payments.', 400));
+  }
+
+  const membership = await Membership.findOne({ payment: payment._id });
+
+  streamPaymentReceiptPDF(res, {
+    payment,
+    user: payment.user,
+    plan: payment.plan,
+    membership,
+  });
+});
