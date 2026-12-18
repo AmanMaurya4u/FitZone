@@ -85,10 +85,11 @@ export const getAdminUsers = asyncHandler(async (req, res) => {
   const filter = {};
   if (role) filter.role = role;
   if (search) {
+    const safeSearch = String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     filter.$or = [
-      { fullName: { $regex: search, $options: 'i' } },
-      { email: { $regex: search, $options: 'i' } },
-      { mobile: { $regex: search, $options: 'i' } },
+      { fullName: { $regex: safeSearch, $options: 'i' } },
+      { email: { $regex: safeSearch, $options: 'i' } },
+      { mobile: { $regex: safeSearch, $options: 'i' } },
     ];
   }
 
