@@ -531,6 +531,7 @@ export default function AdminDashboardPage() {
               <thead>
                 <tr className="border-b border-white/10 text-xs uppercase text-neutral-400">
                   <th className="py-3 pr-4">Receipt</th>
+                  <th className="py-3 pr-4">Transaction ID</th>
                   <th className="py-3 pr-4">Member</th>
                   <th className="py-3 pr-4">Plan</th>
                   <th className="py-3 pr-4">Amount</th>
@@ -541,6 +542,9 @@ export default function AdminDashboardPage() {
                 {payments.map((p) => (
                   <tr key={p._id}>
                     <td className="py-3 pr-4 font-mono text-xs">{p.receiptNumber}</td>
+                    <td className="py-3 pr-4 font-mono text-xs text-neutral-400">
+                      {p.razorpayPaymentId || '—'}
+                    </td>
                     <td className="py-3 pr-4 text-white">{p.user?.fullName}</td>
                     <td className="py-3 pr-4 text-neutral-300">{p.plan?.name}</td>
                     <td className="py-3 pr-4 font-semibold text-[#C6FF00]">
