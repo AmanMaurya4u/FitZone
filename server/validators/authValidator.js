@@ -68,3 +68,12 @@ export const resetPasswordValidation = [
     return true;
   }),
 ];
+
+export const deleteAccountValidation = [
+  body('currentPassword')
+    .notEmpty()
+    .withMessage('Current password is required to delete your account'),
+  body('confirmation')
+    .equals('DELETE')
+    .withMessage('Please type DELETE to confirm account deletion'),
+];
