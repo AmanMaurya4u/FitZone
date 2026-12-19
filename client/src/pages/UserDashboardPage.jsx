@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   Calendar,
@@ -14,6 +14,8 @@ import {
   Dumbbell,
   Apple,
   TrendingUp,
+  Trash2,
+  X,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -34,16 +36,20 @@ const USER_NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'payments', label: 'Payment History', icon: Receipt },
   { id: 'profile', label: 'Edit Profile', icon: UserIcon },
-  { id: 'security', label: 'Change Password', icon: KeyRound },
+  { id: 'security', label: 'Account & Security', icon: KeyRound },
 ];
 
 export default function UserDashboardPage() {
   const { user, setUser } = useAuth();
+  const navigate = useNavigate();
 
   const [tab, setTab] = useState('overview');
   const [loading, setLoading] = useState(true);
   const [activeMembership, setActiveMembership] = useState(null);
   const [payments, setPayments] = useState([]);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteForm, setDeleteForm] = useState({ currentPassword: '', confirmation: '' });
+  const [deleting, setDeleting] = useState(false);
 
   const [profileForm, setProfileForm] = useState({
     fullName: user?.fullName || '',
@@ -541,66 +547,202 @@ export default function UserDashboardPage() {
       )}
 
       {tab === 'security' && (
-        <form
-          onSubmit={handlePasswordChange}
-          className="max-w-xl rounded-2xl bg-surface-secondary border border-outline p-6 sm:p-8 space-y-4"
-        >
-          <div className="flex items-center gap-2 mb-2">
-            <KeyRound className="w-5 h-5 text-primary" />
-            <h2 className="font-display text-3xl text-white">CHANGE PASSWORD</h2>
-          </div>
-          <div>
-            <label className="block text-xs text-on-surface-secondary mb-1.5">
-              Current Password
-            </label>
-            <input
-              type="password"
-              required
-              value={passwordForm.currentPassword}
-              onChange={(e) =>
-                setPasswordForm({ ...passwordForm, currentPassword: e.target.value })
-              }
-              className="w-full px-4 py-3 rounded-xl bg-surface border border-outline text-white text-sm focus:outline-none focus:border-primary"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-on-surface-secondary mb-1.5">
-              New Password
-            </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={passwordForm.newPassword}
-              onChange={(e) =>
-                setPasswordForm({ ...passwordForm, newPassword: e.target.value })
-              }
-              className="w-full px-4 py-3 rounded-xl bg-surface border border-outline text-white text-sm focus:outline-none focus:border-primary"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-on-surface-secondary mb-1.5">
-              Confirm New Password
-            </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={passwordForm.confirmPassword}
-              onChange={(e) =>
-                setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
-              }
-              className="w-full px-4 py-3 rounded-xl bg-surface border border-outline text-white text-sm focus:outline-none focus:border-primary"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={saving}
-            className="px-6 py-3 rounded-[10px] bg-primary text-surface font-bold text-sm hover:bg-primary-hover transition"
+        <div className="max-w-xl space-y-8">
+          <form
+            onSubmit={handlePasswordChange}
+            className="rounded-2xl bg-surface-secondary border border-outline p-6 sm:p-8 space-y-4"
           >
-            {saving ? 'Updating...' : 'Update Password'}
-          </button>
-        </form>
+            <div className="flex items-center gap-2 mb-2">
+              <KeyRound className="w-5 h-5 text-primary" />
+              <h2 className="font-display text-3xl text-white">CHANGE PASSWORD</h2>
+            </div>
+            <div>
+              <label className="block text-xs text-on-surface-secondary mb-1.5">
+                Current Password
+              </label>
+              <input
+                type="password"
+                required
+                value={passwordForm.currentPassword}
+                onChange={(e) =>
+                  setPasswordForm({ ...passwordForm, currentPassword: e.target.value })
+                }
+                className="w-full px-4 py-3 rounded-xl bg-surface border border-outline text-white text-sm focus:outline-none focus:border-primary"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-on-surface-secondary mb-1.5">
+                New Password
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={passwordForm.newPassword}
+                onChange={(e) =>
+                  setPasswordForm({ ...passwordForm, newPassword: e.target.value })
+                }
+                className="w-full px-4 py-3 rounded-xl bg-surface border border-outline text-white text-sm focus:outline-none focus:border-primary"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-on-surface-secondary mb-1.5">
+                Confirm New Password
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={passwordForm.confirmPassword}
+                onChange={(e) =>
+                  setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
+                }
+                className="w-full px-4 py-3 rounded-xl bg-surface border border-outline text-white text-sm focus:outline-none focus:border-primary"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-6 py-3 rounded-[10px] bg-primary text-surface font-bold text-sm hover:bg-primary-hover transition"
+            >
+              {saving ? 'Updating...' : 'Update Password'}
+            </button>
+          </form>
+
+          {/* Red Danger Zone */}
+          <div className="rounded-2xl bg-red-500/5 border border-red-500/30 p-6 sm:p-8">
+            <div className="flex items-center gap-2.5 text-red-400 mb-2">
+              <AlertTriangle className="w-5 h-5" />
+              <h2 className="font-display text-2xl tracking-wide">DANGER ZONE</h2>
+            </div>
+            <p className="text-xs text-on-surface-secondary leading-relaxed mb-5">
+              Permanently delete your FitZone account. Your profile and fitness logs will
+              be removed, any active membership will be cancelled, and financial payment
+              receipts will be retained in anonymized form for audit compliance.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteForm({ currentPassword: '', confirmation: '' });
+                setShowDeleteModal(true);
+              }}
+              className="px-5 py-3 rounded-[10px] bg-red-600 hover:bg-red-500 text-white font-bold text-xs flex items-center gap-2 transition"
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>Delete Account</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Account Confirmation Modal */}
+      {showDeleteModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-surface-secondary border border-red-500/40 p-6 sm:p-7">
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div className="flex items-center gap-2.5 text-red-400">
+                <AlertTriangle className="w-5 h-5 shrink-0" />
+                <h3 className="font-display text-2xl text-white">DELETE ACCOUNT</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                aria-label="Close modal"
+                className="p-1.5 rounded-lg bg-surface-elevated text-on-surface-secondary hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="text-xs text-on-surface-secondary space-y-2 mb-5 bg-surface p-4 rounded-xl border border-outline">
+              <p className="text-red-300 font-semibold">
+                This action is permanent and cannot be undone:
+              </p>
+              <ul className="list-disc list-inside space-y-1">
+                <li>Your personal profile, workout, nutrition, and weight logs will be deleted.</li>
+                <li>Any active gym membership will be cancelled immediately.</li>
+                <li>Payment invoices remain archived in anonymized form for audit compliance.</li>
+              </ul>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (deleteForm.confirmation !== 'DELETE') {
+                  return toast.error('Please type DELETE in uppercase to confirm.');
+                }
+                setDeleting(true);
+                try {
+                  const { data } = await api.delete('/user/account', {
+                    data: deleteForm,
+                  });
+                  toast.success(data.message || 'Account deleted.');
+                  setShowDeleteModal(false);
+                  setUser(null);
+                  navigate('/', { replace: true });
+                } catch (err) {
+                  toast.error(getErrorMessage(err));
+                } finally {
+                  setDeleting(false);
+                }
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs text-on-surface-secondary mb-1.5">
+                  Current Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={deleteForm.currentPassword}
+                  onChange={(e) =>
+                    setDeleteForm({ ...deleteForm, currentPassword: e.target.value })
+                  }
+                  placeholder="Enter your current password"
+                  className="w-full px-4 py-2.5 rounded-xl bg-surface border border-outline text-white text-sm focus:outline-none focus:border-red-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-on-surface-secondary mb-1.5">
+                  Type <span className="font-mono font-bold text-red-400">DELETE</span> to
+                  confirm
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={deleteForm.confirmation}
+                  onChange={(e) =>
+                    setDeleteForm({ ...deleteForm, confirmation: e.target.value })
+                  }
+                  placeholder="DELETE"
+                  className="w-full px-4 py-2.5 rounded-xl bg-surface border border-outline text-white text-sm font-mono focus:outline-none focus:border-red-500"
+                />
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteModal(false)}
+                  className="flex-1 py-2.5 rounded-[10px] bg-surface-elevated hover:bg-outline text-xs font-semibold text-white transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={deleting || deleteForm.confirmation !== 'DELETE'}
+                  className="flex-1 py-2.5 rounded-[10px] bg-red-600 hover:bg-red-500 disabled:opacity-50 text-xs font-bold text-white transition"
+                >
+                  {deleting ? 'Deleting...' : 'Confirm Delete'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </DashboardSidebarLayout>
   );
