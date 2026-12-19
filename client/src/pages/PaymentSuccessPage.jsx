@@ -1,7 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { CheckCircle2, Download, ArrowRight } from 'lucide-react';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API_BASE_URL } from '../services/api';
 
 export default function PaymentSuccessPage() {
   const { state } = useLocation();
@@ -54,7 +53,7 @@ export default function PaymentSuccessPage() {
         <div className="flex flex-col sm:flex-row gap-3">
           {payment?._id && (
             <a
-              href={`${API_URL}/payments/${payment._id}/receipt`}
+              href={`${API_BASE_URL}/payments/${payment._id}/receipt`}
               target="_blank"
               rel="noreferrer"
               className="flex-1 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
