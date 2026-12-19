@@ -134,3 +134,4 @@ npm run build
   4. Unique index on `Membership.payment` prevents duplicate membership activation.
   5. Webhook endpoint (`/api/payments/webhook`) validates `x-razorpay-signature` against raw request body.
 - **PDF Receipts**: Authenticated members can download official FitZone PDF receipts generated on-the-fly with `pdfkit`.
+- **Self-Service Account Deletion (`DELETE /api/user/account`)**: Rate-limited endpoint requiring current password + `"DELETE"` confirmation. Deletes personal `FitnessLog` entries, cancels active memberships, anonymizes `User` PII (blocking future logins), clears `fitzone_token` cookie, blocks admin self-deletion (`403`) and pending-payment deletion (`409`), and preserves anonymized `Payment` / invoice records for financial audit compliance.
