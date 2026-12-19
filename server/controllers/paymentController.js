@@ -2,10 +2,12 @@ import crypto from 'crypto';
 import MembershipPlan from '../models/MembershipPlan.js';
 import Payment from '../models/Payment.js';
 import Membership from '../models/Membership.js';
+import User from '../models/User.js';
 import { getRazorpayClient } from '../config/razorpay.js';
 import { AppError, asyncHandler } from '../middleware/errorMiddleware.js';
 import { activateMembershipForPayment } from '../utils/membershipHelper.js';
 import { streamPaymentReceiptPDF } from '../utils/receiptGenerator.js';
+import { normalizeIndianMobile } from '../utils/phone.js';
 
 const generateReceiptNumber = () =>
   `FZ-${Date.now().toString(36).toUpperCase()}-${crypto
@@ -34,6 +36,35 @@ export const createOrder = asyncHandler(async (req, res, next) => {
     );
   }
 
+  const currentUser = await User.findById(req.user._id);
+  if (!currentUser) {
+    return next(new AppError('Authenticated user not found.', 401));
+  }
+
+  const normalizedContact = normalizeIndianMobile(currentUser.mobile);
+  let razorpayCustomerId = currentUser.razorpayCustomerId || '';
+
+  if (!razorpayCustomerId) {
+    try {
+      const customer = await razorpay.customers.create({
+        name: currentUser.fullName,
+        email: currentUser.email,
+        contact: normalizedContact,
+        fail_existing: '0',
+        notes: {
+          fitzoneUserId: currentUser._id.toString(),
+        },
+      });
+      if (customer?.id) {
+        razorpayCustomerId = customer.id;
+        currentUser.razorpayCustomerId = customer.id;
+        await currentUser.save({ validateBeforeSave: false });
+      }
+    } catch (custErr) {
+      console.warn(`[Razorpay] Customer creation skipped: ${custErr.message}`);
+    }
+  }
+
   const receiptNumber = generateReceiptNumber();
   const amountInPaise = Math.round(plan.price * 100);
 
@@ -43,14 +74,14 @@ export const createOrder = asyncHandler(async (req, res, next) => {
     receipt: receiptNumber,
     payment_capture: 1,
     notes: {
-      userId: req.user._id.toString(),
+      userId: currentUser._id.toString(),
       planId: plan._id.toString(),
       planName: plan.name,
     },
   });
 
   const payment = await Payment.create({
-    user: req.user._id,
+    user: currentUser._id,
     plan: plan._id,
     razorpayOrderId: order.id,
     amount: plan.price,
@@ -69,6 +100,12 @@ export const createOrder = asyncHandler(async (req, res, next) => {
     },
     paymentId: payment._id,
     keyId: process.env.RAZORPAY_KEY_ID,
+    customer: {
+      id: razorpayCustomerId,
+      name: currentUser.fullName,
+      email: currentUser.email,
+      contact: normalizedContact,
+    },
     plan: {
       _id: plan._id,
       name: plan.name,
