@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import User from '../models/User.js';
 import { AppError, asyncHandler } from '../middleware/errorMiddleware.js';
-import { sendAuthCookie } from '../utils/jwt.js';
+import { sendAuthCookie, getCookieOptions } from '../utils/jwt.js';
 
 export const register = asyncHandler(async (req, res, next) => {
   const { fullName, email, mobile, password } = req.body;
@@ -44,9 +44,7 @@ export const login = asyncHandler(async (req, res, next) => {
 
 export const logout = asyncHandler(async (req, res) => {
   res.cookie('fitzone_token', '', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    ...getCookieOptions(req),
     expires: new Date(0),
   });
 
