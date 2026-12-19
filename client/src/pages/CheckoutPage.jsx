@@ -4,16 +4,21 @@ import { ShieldCheck, Lock, Check, CreditCard } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api, { getErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { normalizeIndianMobile } from '../utils/phone';
 
 export default function CheckoutPage() {
   const { planId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
 
   const [plan, setPlan] = useState(location.state?.plan || null);
   const [loadingPlan, setLoadingPlan] = useState(!location.state?.plan);
   const [processing, setProcessing] = useState(false);
+
+  useEffect(() => {
+    refreshUser();
+  }, [refreshUser]);
 
   useEffect(() => {
     if (plan) return;
@@ -39,10 +44,17 @@ export default function CheckoutPage() {
 
     setProcessing(true);
     try {
-      // 1. Create Razorpay order on backend
-      const { data: orderData } = await api.post('/payments/create-order', {
-        planId: plan._id,
-      });
+      // 1. Fetch latest authenticated user details & create Razorpay order on backend
+      const [{ data: meData }, { data: orderData }] = await Promise.all([
+        api.get('/auth/me'),
+        api.post('/payments/create-order', { planId: plan._id }),
+      ]);
+
+      const activeUser = meData?.user || user;
+      const prefillName = orderData.customer?.name || activeUser?.fullName || '';
+      const prefillEmail = orderData.customer?.email || activeUser?.email || '';
+      const prefillContact =
+        orderData.customer?.contact || normalizeIndianMobile(activeUser?.mobile);
 
       const options = {
         key: orderData.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID,
@@ -53,10 +65,12 @@ export default function CheckoutPage() {
           plan.durationMonths > 1 ? 's' : ''
         })`,
         order_id: orderData.order.id,
+        ...(orderData.customer?.id && { customer_id: orderData.customer.id }),
+        remember_customer: false,
         prefill: {
-          name: user?.fullName || '',
-          email: user?.email || '',
-          contact: user?.mobile || '',
+          name: prefillName,
+          email: prefillEmail,
+          contact: prefillContact,
         },
         theme: {
           color: '#C6FF00',
@@ -228,6 +242,10 @@ export default function CheckoutPage() {
             <Lock className="w-3 h-3" />
             <span>Powered by Razorpay</span>
           </div>
+          <p className="mt-2 text-[11px] text-center text-neutral-500 leading-relaxed">
+            If Razorpay shows a previously saved number under &ldquo;Using as&rdquo;,
+            click it inside the Razorpay window to switch accounts.
+          </p>
         </div>
       </div>
     </div>
