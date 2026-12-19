@@ -57,6 +57,11 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    razorpayCustomerId: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     resetPasswordToken: String,
     resetPasswordExpire: Date,
   },
@@ -67,11 +72,10 @@ const userSchema = new mongoose.Schema(
 
 userSchema.index({ role: 1, createdAt: -1 });
 
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(12);
   this.password = await bcrypt.hash(this.password, salt);
-  next();
 });
 
 userSchema.methods.comparePassword = async function (enteredPassword) {
