@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import MembershipPlan from '../models/MembershipPlan.js';
 import Trainer from '../models/Trainer.js';
 import Gallery from '../models/Gallery.js';
@@ -13,7 +14,11 @@ export const getMembershipPlans = asyncHandler(async (req, res) => {
 });
 
 export const getPlanById = asyncHandler(async (req, res) => {
-  const plan = await MembershipPlan.findById(req.params.id);
+  const { id } = req.params;
+  const plan = mongoose.isValidObjectId(id)
+    ? await MembershipPlan.findById(id)
+    : await MembershipPlan.findOne({ slug: id.toLowerCase() });
+
   if (!plan || !plan.isActive) {
     return res.status(404).json({ success: false, message: 'Membership plan not found.' });
   }
