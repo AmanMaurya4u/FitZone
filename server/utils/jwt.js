@@ -10,14 +10,28 @@ export const signToken = (userId) => {
   });
 };
 
+export const getCookieOptions = (req) => {
+  const isHttps =
+    process.env.NODE_ENV === 'production' ||
+    Boolean(req?.secure) ||
+    req?.headers?.['x-forwarded-proto'] === 'https';
+
+  const sameSite = process.env.COOKIE_SAME_SITE || 'lax';
+
+  return {
+    httpOnly: true,
+    secure: sameSite === 'none' ? true : isHttps,
+    sameSite,
+    path: '/',
+  };
+};
+
 export const sendAuthCookie = (res, user, statusCode = 200, message = 'Success') => {
   const token = signToken(user._id);
   const cookieDays = Number(process.env.COOKIE_EXPIRE_DAYS || 7);
 
   res.cookie('fitzone_token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    ...getCookieOptions(res.req),
     maxAge: cookieDays * 24 * 60 * 60 * 1000,
   });
 
