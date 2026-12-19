@@ -25,12 +25,10 @@ import {
   CartesianGrid,
 } from 'recharts';
 import toast from 'react-hot-toast';
-import api, { getErrorMessage } from '../services/api';
+import api, { API_BASE_URL, getErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import DashboardSidebarLayout from '../layouts/DashboardSidebarLayout';
 import { WEEKLY_ACTIVITY_DATA } from '../data/fitnessData';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const USER_NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -450,7 +448,7 @@ export default function UserDashboardPage() {
                       <td className="py-3.5 text-right">
                         {p.status === 'captured' ? (
                           <a
-                            href={`${API_URL}/payments/${p._id}/receipt`}
+                            href={`${API_BASE_URL}/payments/${p._id}/receipt`}
                             target="_blank"
                             rel="noreferrer"
                             className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
