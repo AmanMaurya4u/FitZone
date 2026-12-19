@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Apple, Plus, Trash2, Flame } from 'lucide-react';
 import toast from 'react-hot-toast';
+import api, { getErrorMessage } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 const TARGETS = {
   calories: 2400,
@@ -31,6 +33,7 @@ const INITIAL_MEALS = [
 ];
 
 export default function NutritionPage() {
+  const { isAuthenticated } = useAuth();
   const [meals, setMeals] = useState(INITIAL_MEALS);
   const [form, setForm] = useState({
     name: '',
@@ -40,6 +43,28 @@ export default function NutritionPage() {
     carbs: '',
     fats: '',
   });
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    api
+      .get('/fitness/logs', { params: { type: 'meal' } })
+      .then((res) => {
+        if (res.data.logs) {
+          setMeals(
+            res.data.logs.map((l) => ({
+              id: l._id,
+              name: l.title,
+              mealType: l.mealType || 'Snack',
+              calories: l.calories,
+              protein: l.protein,
+              carbs: l.carbs,
+              fats: l.fats,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, [isAuthenticated]);
 
   const totals = meals.reduce(
     (acc, m) => ({
@@ -51,21 +76,40 @@ export default function NutritionPage() {
     { calories: 0, protein: 0, carbs: 0, fats: 0 }
   );
 
-  const handleAddMeal = (e) => {
+  const handleAddMeal = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.calories) return;
-    setMeals((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        name: form.name.trim(),
-        mealType: form.mealType,
-        calories: Number(form.calories),
-        protein: Number(form.protein || 0),
-        carbs: Number(form.carbs || 0),
-        fats: Number(form.fats || 0),
-      },
-    ]);
+    const payload = {
+      type: 'meal',
+      title: form.name.trim(),
+      mealType: form.mealType,
+      calories: Number(form.calories),
+      protein: Number(form.protein || 0),
+      carbs: Number(form.carbs || 0),
+      fats: Number(form.fats || 0),
+    };
+
+    if (isAuthenticated) {
+      try {
+        const { data } = await api.post('/fitness/logs', payload);
+        setMeals((prev) => [
+          {
+            id: data.log._id,
+            name: data.log.title,
+            mealType: data.log.mealType || form.mealType,
+            calories: data.log.calories,
+            protein: data.log.protein,
+            carbs: data.log.carbs,
+            fats: data.log.fats,
+          },
+          ...prev,
+        ]);
+      } catch (err) {
+        return toast.error(getErrorMessage(err));
+      }
+    } else {
+      setMeals((prev) => [{ id: Date.now(), name: payload.title, ...payload }, ...prev]);
+    }
     setForm({
       name: '',
       mealType: 'Snack',
@@ -77,7 +121,14 @@ export default function NutritionPage() {
     toast.success('Meal logged!');
   };
 
-  const handleDeleteMeal = (id) => {
+  const handleDeleteMeal = async (id) => {
+    if (isAuthenticated && typeof id === 'string') {
+      try {
+        await api.delete(`/fitness/logs/${id}`);
+      } catch (err) {
+        return toast.error(getErrorMessage(err));
+      }
+    }
     setMeals((prev) => prev.filter((m) => m.id !== id));
     toast.success('Meal removed');
   };
