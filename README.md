@@ -72,8 +72,12 @@ Copy `client/.env.example` to `client/.env`:
 cp client/.env.example client/.env
 ```
 Required values:
-- `VITE_API_URL=http://localhost:5000/api`
+- `VITE_API_URL=/api` *(uses Vite dev proxy locally and `client/vercel.json` same-origin rewrite on Vercel)*
 - `VITE_RAZORPAY_KEY_ID=rzp_test_...`
+
+**Production Deployment (Vercel + Render):**
+- `client/vercel.json` proxies `/api/:path*` to `https://fitzone-2.onrender.com/api/:path*` so `HttpOnly` session cookies remain first-party.
+- On Render, set `NODE_ENV=production`, `CLIENT_URL=https://<your-vercel-domain>.vercel.app`, and optional `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` for password reset emails.
 
 ### 3. Install Dependencies
 
