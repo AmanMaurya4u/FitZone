@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TrendingUp, Target, Plus, CheckCircle2 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -10,6 +10,8 @@ import {
   CartesianGrid,
 } from 'recharts';
 import toast from 'react-hot-toast';
+import api, { getErrorMessage } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 const INITIAL_WEIGHTS = [
   { date: 'Wk 1', weight: 78.4 },
@@ -26,22 +28,78 @@ const WORKOUT_HISTORY = [
 ];
 
 export default function ProgressPage() {
+  const { isAuthenticated } = useAuth();
   const [weights, setWeights] = useState(INITIAL_WEIGHTS);
+  const [workouts, setWorkouts] = useState(WORKOUT_HISTORY);
   const [newWeight, setNewWeight] = useState('');
   const [goalWeight, setGoalWeight] = useState(72.0);
 
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    api
+      .get('/fitness/logs')
+      .then((res) => {
+        const logs = res.data.logs || [];
+        const weightLogs = logs
+          .filter((l) => l.type === 'weight' && l.weightKg)
+          .reverse()
+          .map((l) => ({
+            date: new Date(l.loggedAt).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+            }),
+            weight: l.weightKg,
+          }));
+        if (weightLogs.length > 0) setWeights(weightLogs);
+
+        const workoutLogs = logs
+          .filter((l) => l.type === 'workout')
+          .map((l) => ({
+            id: l._id,
+            title: l.title || 'Workout Session',
+            date: new Date(l.loggedAt).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+            }),
+            duration: `${l.durationMinutes || 30} min`,
+          }));
+        if (workoutLogs.length > 0) setWorkouts(workoutLogs);
+      })
+      .catch(() => {});
+  }, [isAuthenticated]);
+
   const currentWeight = weights[weights.length - 1]?.weight || 75.5;
 
-  const handleLogWeight = (e) => {
+  const handleLogWeight = async (e) => {
     e.preventDefault();
     const val = parseFloat(newWeight);
     if (!val || val < 30 || val > 250) {
       return toast.error('Enter a valid weight between 30 and 250 kg.');
     }
-    setWeights((prev) => [
-      ...prev,
-      { date: `Wk ${prev.length + 1}`, weight: Number(val.toFixed(1)) },
-    ]);
+    const rounded = Number(val.toFixed(1));
+    if (isAuthenticated) {
+      try {
+        const { data } = await api.post('/fitness/logs', {
+          type: 'weight',
+          weightKg: rounded,
+        });
+        setWeights((prev) => [
+          ...prev,
+          {
+            date: new Date(data.log.loggedAt).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+            }),
+            weight: rounded,
+          },
+        ]);
+      } catch (err) {
+        return toast.error(getErrorMessage(err));
+      }
+    } else {
+      setWeights((prev) => [...prev, { date: `Wk ${prev.length + 1}`, weight: rounded }]);
+    }
     setNewWeight('');
     toast.success('Weight entry logged!');
   };
@@ -77,7 +135,7 @@ export default function ProgressPage() {
         <div className="rounded-2xl bg-surface-secondary border border-outline p-6">
           <div className="text-xs text-on-surface-secondary mb-1">Completed Sessions</div>
           <div className="font-mono text-3xl font-bold text-white tabular-nums">
-            {WORKOUT_HISTORY.length}
+            {workouts.length}
           </div>
         </div>
       </div>
@@ -167,7 +225,7 @@ export default function ProgressPage() {
       <div className="mt-8 rounded-2xl bg-surface-secondary border border-outline p-6">
         <h2 className="font-display text-2xl text-white mb-4">RECENT WORKOUT HISTORY</h2>
         <div className="space-y-3">
-          {WORKOUT_HISTORY.map((item) => (
+          {workouts.map((item) => (
             <div
               key={item.id}
               className="p-4 rounded-xl bg-surface border border-outline flex items-center justify-between text-sm"
