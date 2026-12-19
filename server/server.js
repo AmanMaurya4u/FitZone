@@ -16,6 +16,7 @@ import publicRoutes from './routes/publicRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import fitnessRoutes from './routes/fitnessRoutes.js';
 import { razorpayWebhook } from './controllers/paymentController.js';
 
 dotenv.config();
@@ -37,13 +38,17 @@ const envOrigins = (process.env.CLIENT_URL || '')
   .map(normalizeOrigin)
   .filter(Boolean);
 
-const allowedOrigins = Array.from(
-  new Set([
-    ...envOrigins,
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-  ])
-);
+const devOrigins =
+  process.env.NODE_ENV !== 'production'
+    ? [
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        'http://localhost:5174',
+        'http://127.0.0.1:5174',
+      ]
+    : [];
+
+const allowedOrigins = Array.from(new Set([...envOrigins, ...devOrigins]));
 
 app.use(
   cors({
@@ -105,6 +110,7 @@ app.use('/api/public', publicRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/fitness', fitnessRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
