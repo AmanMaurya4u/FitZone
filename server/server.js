@@ -22,24 +22,38 @@ dotenv.config();
 
 const app = express();
 
+// Trust reverse proxy (Render, Railway, Vercel, Nginx) for rate-limiting & secure cookies
+app.set('trust proxy', 1);
+
 // Security & logging
 app.use(helmet());
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
 
-const allowedOrigins = [
-  process.env.CLIENT_URL || 'http://localhost:5173',
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-];
+const normalizeOrigin = (url) => String(url || '').trim().replace(/\/+$/, '');
+const envOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(
+  new Set([
+    ...envOrigins,
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+  ])
+);
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin) return callback(null, true);
+      const cleanOrigin = normalizeOrigin(origin);
+      if (allowedOrigins.includes(cleanOrigin)) {
         return callback(null, true);
       }
-      return callback(new Error('Not allowed by CORS'));
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
     },
     credentials: true,
   })
@@ -65,7 +79,15 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Health check
+// Root & Health check
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    service: 'FitZone API',
+    health: '/api/health',
+  });
+});
+
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
