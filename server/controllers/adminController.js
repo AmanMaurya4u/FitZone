@@ -81,7 +81,7 @@ export const getAdminAnalytics = asyncHandler(async (req, res) => {
 });
 
 export const getAdminUsers = asyncHandler(async (req, res) => {
-  const { search = '', role } = req.query;
+  const { search = '', role, page = 1, limit = 20 } = req.query;
   const filter = {};
   if (role) filter.role = role;
   if (search) {
@@ -93,8 +93,25 @@ export const getAdminUsers = asyncHandler(async (req, res) => {
     ];
   }
 
-  const users = await User.find(filter).select('-password').sort({ createdAt: -1 });
-  res.status(200).json({ success: true, users });
+  const pageNum = Math.max(1, Number(page) || 1);
+  const limitNum = Math.min(100, Math.max(1, Number(limit) || 20));
+  const skip = (pageNum - 1) * limitNum;
+
+  const [users, total] = await Promise.all([
+    User.find(filter).select('-password').sort({ createdAt: -1 }).skip(skip).limit(limitNum).lean(),
+    User.countDocuments(filter),
+  ]);
+
+  res.status(200).json({
+    success: true,
+    users,
+    pagination: {
+      page: pageNum,
+      limit: limitNum,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limitNum)),
+    },
+  });
 });
 
 export const toggleUserStatus = asyncHandler(async (req, res, next) => {
@@ -114,29 +131,67 @@ export const toggleUserStatus = asyncHandler(async (req, res, next) => {
 
 export const getAdminMemberships = asyncHandler(async (req, res) => {
   await syncExpiredMemberships();
-  const { status } = req.query;
+  const { status, page = 1, limit = 20 } = req.query;
   const filter = {};
   if (status && status !== 'all') filter.status = status;
 
-  const memberships = await Membership.find(filter)
-    .populate('user', 'fullName email mobile')
-    .populate('plan', 'name durationMonths price')
-    .sort({ createdAt: -1 });
+  const pageNum = Math.max(1, Number(page) || 1);
+  const limitNum = Math.min(100, Math.max(1, Number(limit) || 20));
+  const skip = (pageNum - 1) * limitNum;
 
-  res.status(200).json({ success: true, memberships });
+  const [memberships, total] = await Promise.all([
+    Membership.find(filter)
+      .populate('user', 'fullName email mobile')
+      .populate('plan', 'name durationMonths price')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum)
+      .lean(),
+    Membership.countDocuments(filter),
+  ]);
+
+  res.status(200).json({
+    success: true,
+    memberships,
+    pagination: {
+      page: pageNum,
+      limit: limitNum,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limitNum)),
+    },
+  });
 });
 
 export const getAdminPayments = asyncHandler(async (req, res) => {
-  const { status } = req.query;
+  const { status, page = 1, limit = 20 } = req.query;
   const filter = {};
   if (status && status !== 'all') filter.status = status;
 
-  const payments = await Payment.find(filter)
-    .populate('user', 'fullName email mobile')
-    .populate('plan', 'name durationMonths price')
-    .sort({ createdAt: -1 });
+  const pageNum = Math.max(1, Number(page) || 1);
+  const limitNum = Math.min(100, Math.max(1, Number(limit) || 20));
+  const skip = (pageNum - 1) * limitNum;
 
-  res.status(200).json({ success: true, payments });
+  const [payments, total] = await Promise.all([
+    Payment.find(filter)
+      .populate('user', 'fullName email mobile')
+      .populate('plan', 'name durationMonths price')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum)
+      .lean(),
+    Payment.countDocuments(filter),
+  ]);
+
+  res.status(200).json({
+    success: true,
+    payments,
+    pagination: {
+      page: pageNum,
+      limit: limitNum,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limitNum)),
+    },
+  });
 });
 
 export const updatePlan = asyncHandler(async (req, res, next) => {
