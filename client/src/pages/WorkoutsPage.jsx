@@ -10,10 +10,13 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { WORKOUT_PLANS } from '../data/fitnessData';
+import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 const DIFFICULTIES = ['All', 'Beginner', 'Intermediate', 'Advanced'];
 
 export default function WorkoutsPage() {
+  const { isAuthenticated } = useAuth();
   const [search, setSearch] = useState('');
   const [difficulty, setDifficulty] = useState('All');
   const [selectedWorkout, setSelectedWorkout] = useState(null);
@@ -43,10 +46,21 @@ export default function WorkoutsPage() {
     toast.success(`Started "${workout.title}"!`);
   };
 
-  const finishWorkout = () => {
-    toast.success(
-      `Completed "${activeSession.title}" in ${Math.max(1, Math.round(elapsedSeconds / 60))} min!`
-    );
+  const finishWorkout = async () => {
+    const mins = Math.max(1, Math.round(elapsedSeconds / 60));
+    if (isAuthenticated) {
+      try {
+        await api.post('/fitness/logs', {
+          type: 'workout',
+          title: activeSession.title,
+          durationMinutes: mins,
+          calories: activeSession.calories,
+        });
+      } catch {
+        // Non-blocking: toast still confirms local session completion
+      }
+    }
+    toast.success(`Completed "${activeSession.title}" in ${mins} min!`);
     setActiveSession(null);
     setElapsedSeconds(0);
   };
