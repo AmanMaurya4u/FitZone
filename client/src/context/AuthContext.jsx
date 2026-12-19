@@ -20,6 +20,9 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     fetchCurrentUser();
+    const handleUnauthorized = () => setUser(null);
+    window.addEventListener('fitzone:unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('fitzone:unauthorized', handleUnauthorized);
   }, [fetchCurrentUser]);
 
   const login = async (credentials) => {
