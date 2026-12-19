@@ -209,7 +209,7 @@ MongoDB collections implemented via Mongoose schemas with timestamps and indexes
 - **Health:** `GET /api/health`
 - **Public:** `GET /api/public/plans`, `GET /api/public/plans/:id`, `GET /api/public/trainers`, `GET /api/public/gallery`, `POST /api/public/enquiries`
 - **Auth:** `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password/:token`
-- **User (Protected):** `GET /api/user/dashboard`, `PUT /api/user/profile`, `PUT /api/user/change-password`
+- **User (Protected):** `GET /api/user/dashboard`, `PUT /api/user/profile`, `PUT /api/user/change-password`, `DELETE /api/user/account` (self-service account deletion with password + `"DELETE"` confirmation, admin self-deletion blocked)
 - **Payments (Protected + Webhook):** `POST /api/payments/create-order`, `POST /api/payments/verify`, `POST /api/payments/failed`, `GET /api/payments/:id/receipt`, `POST /api/payments/webhook`
 - **Admin (`admin` role):** `GET /api/admin/analytics`, `GET /api/admin/users`, `PATCH /api/admin/users/:id/toggle-status`, `GET /api/admin/memberships`, `GET /api/admin/payments`, `PUT /api/admin/plans/:id`, `POST /api/admin/trainers`, `DELETE /api/admin/trainers/:id`, `POST /api/admin/gallery`, `DELETE /api/admin/gallery/:id`, `GET /api/admin/enquiries`, `PATCH /api/admin/enquiries/:id`
 
