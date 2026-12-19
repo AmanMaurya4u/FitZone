@@ -14,6 +14,8 @@ import {
   Dumbbell,
   Image,
   Inbox,
+  Tag,
+  Receipt,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -33,10 +35,40 @@ const TABS = [
   { id: 'users', label: 'User Management', icon: Users },
   { id: 'memberships', label: 'Memberships', icon: ShieldCheck },
   { id: 'payments', label: 'Payments', icon: CreditCard },
+  { id: 'plans', label: 'Plans', icon: Tag },
   { id: 'trainers', label: 'Trainers', icon: Dumbbell },
   { id: 'gallery', label: 'Gallery', icon: Image },
   { id: 'enquiries', label: 'Enquiries', icon: Inbox },
 ];
+
+const PaginationBar = ({ pagination, onPageChange }) => {
+  if (!pagination || pagination.totalPages <= 1) return null;
+  return (
+    <div className="flex items-center justify-between pt-4 mt-4 border-t border-white/10 text-xs text-neutral-400">
+      <span>
+        Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
+      </span>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          disabled={pagination.page <= 1}
+          onClick={() => onPageChange(pagination.page - 1)}
+          className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 text-white"
+        >
+          Previous
+        </button>
+        <button
+          type="button"
+          disabled={pagination.page >= pagination.totalPages}
+          onClick={() => onPageChange(pagination.page + 1)}
+          className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 text-white"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  );
+};
 
 export default function AdminDashboardPage() {
   const [tab, setTab] = useState('overview');
@@ -46,6 +78,7 @@ export default function AdminDashboardPage() {
       totalUsers: 0,
       activeMemberships: 0,
       expiredMemberships: 0,
+      totalPayments: 0,
       totalRevenue: 0,
       monthlyRevenue: 0,
     },
@@ -54,10 +87,17 @@ export default function AdminDashboardPage() {
   });
   const [users, setUsers] = useState([]);
   const [userSearch, setUserSearch] = useState('');
+  const [userPage, setUserPage] = useState(1);
+  const [userPagination, setUserPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [memberships, setMemberships] = useState([]);
   const [membershipFilter, setMembershipFilter] = useState('all');
+  const [membershipPage, setMembershipPage] = useState(1);
+  const [membershipPagination, setMembershipPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [payments, setPayments] = useState([]);
   const [paymentFilter, setPaymentFilter] = useState('all');
+  const [paymentPage, setPaymentPage] = useState(1);
+  const [paymentPagination, setPaymentPagination] = useState({ page: 1, totalPages: 1, total: 0 });
+  const [plans, setPlans] = useState([]);
   const [trainers, setTrainers] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [enquiries, setEnquiries] = useState([]);
@@ -94,18 +134,32 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     if (tab === 'users') {
       api
-        .get('/admin/users', { params: { search: userSearch } })
-        .then((r) => setUsers(r.data.users || []))
+        .get('/admin/users', { params: { search: userSearch, page: userPage, limit: 15 } })
+        .then((r) => {
+          setUsers(r.data.users || []);
+          if (r.data.pagination) setUserPagination(r.data.pagination);
+        })
         .catch((e) => toast.error(getErrorMessage(e)));
     } else if (tab === 'memberships') {
       api
-        .get('/admin/memberships', { params: { status: membershipFilter } })
-        .then((r) => setMemberships(r.data.memberships || []))
+        .get('/admin/memberships', { params: { status: membershipFilter, page: membershipPage, limit: 15 } })
+        .then((r) => {
+          setMemberships(r.data.memberships || []);
+          if (r.data.pagination) setMembershipPagination(r.data.pagination);
+        })
         .catch((e) => toast.error(getErrorMessage(e)));
     } else if (tab === 'payments') {
       api
-        .get('/admin/payments', { params: { status: paymentFilter } })
-        .then((r) => setPayments(r.data.payments || []))
+        .get('/admin/payments', { params: { status: paymentFilter, page: paymentPage, limit: 15 } })
+        .then((r) => {
+          setPayments(r.data.payments || []);
+          if (r.data.pagination) setPaymentPagination(r.data.pagination);
+        })
+        .catch((e) => toast.error(getErrorMessage(e)));
+    } else if (tab === 'plans') {
+      api
+        .get('/public/plans')
+        .then((r) => setPlans(r.data.plans || []))
         .catch((e) => toast.error(getErrorMessage(e)));
     } else if (tab === 'trainers') {
       api
@@ -123,7 +177,7 @@ export default function AdminDashboardPage() {
         .then((r) => setEnquiries(r.data.enquiries || []))
         .catch((e) => toast.error(getErrorMessage(e)));
     }
-  }, [tab, userSearch, membershipFilter, paymentFilter]);
+  }, [tab, userSearch, userPage, membershipFilter, membershipPage, paymentFilter, paymentPage]);
 
   const exportCSV = (rows, filename) => {
     if (!rows.length) return toast.error('No records to export.');
@@ -237,7 +291,7 @@ export default function AdminDashboardPage() {
 
       {tab === 'overview' && (
         <div className="space-y-8">
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
               { label: 'Total Users', value: stats.totalUsers, icon: Users },
               {
@@ -249,6 +303,11 @@ export default function AdminDashboardPage() {
                 label: 'Expired Memberships',
                 value: stats.expiredMemberships,
                 icon: AlertCircle,
+              },
+              {
+                label: 'Total Payments',
+                value: stats.totalPayments ?? 0,
+                icon: Receipt,
               },
               {
                 label: 'Total Revenue',
@@ -416,6 +475,7 @@ export default function AdminDashboardPage() {
               </tbody>
             </table>
           </div>
+          <PaginationBar pagination={userPagination} onPageChange={setUserPage} />
         </div>
       )}
 
@@ -486,6 +546,7 @@ export default function AdminDashboardPage() {
               </tbody>
             </table>
           </div>
+          <PaginationBar pagination={membershipPagination} onPageChange={setMembershipPage} />
         </div>
       )}
 
@@ -556,6 +617,7 @@ export default function AdminDashboardPage() {
               </tbody>
             </table>
           </div>
+          <PaginationBar pagination={paymentPagination} onPageChange={setPaymentPage} />
         </div>
       )}
 
@@ -725,6 +787,90 @@ export default function AdminDashboardPage() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {tab === 'plans' && (
+        <div className="grid md:grid-cols-3 gap-6">
+          {plans.map((pl) => (
+            <form
+              key={pl._id}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                try {
+                  const { data } = await api.put(`/admin/plans/${pl._id}`, {
+                    price: Number(pl.price),
+                    description: pl.description,
+                    isRecommended: Boolean(pl.isRecommended),
+                    isActive: Boolean(pl.isActive),
+                  });
+                  setPlans((prev) => prev.map((x) => (x._id === pl._id ? data.plan : x)));
+                  toast.success(`${pl.name} updated!`);
+                } catch (err) {
+                  toast.error(getErrorMessage(err));
+                }
+              }}
+              className="glass-card rounded-2xl p-6 border border-white/10 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="font-display text-2xl text-white">{pl.name}</h3>
+                <span className="text-xs font-bold text-[#C6FF00]">
+                  {pl.durationMonths} Mo
+                </span>
+              </div>
+              <div>
+                <label className="block text-xs text-neutral-400 mb-1">Price (INR)</label>
+                <input
+                  type="number"
+                  min="1"
+                  required
+                  value={pl.price}
+                  onChange={(e) =>
+                    setPlans((prev) =>
+                      prev.map((x) => (x._id === pl._id ? { ...x, price: e.target.value } : x))
+                    )
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0A0A] border border-white/10 text-sm text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-neutral-400 mb-1">Description</label>
+                <textarea
+                  rows="3"
+                  required
+                  value={pl.description}
+                  onChange={(e) =>
+                    setPlans((prev) =>
+                      prev.map((x) =>
+                        x._id === pl._id ? { ...x, description: e.target.value } : x
+                      )
+                    )
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0A0A] border border-white/10 text-sm text-white"
+                />
+              </div>
+              <label className="flex items-center gap-2 text-xs text-neutral-300">
+                <input
+                  type="checkbox"
+                  checked={Boolean(pl.isRecommended)}
+                  onChange={(e) =>
+                    setPlans((prev) =>
+                      prev.map((x) =>
+                        x._id === pl._id ? { ...x, isRecommended: e.target.checked } : x
+                      )
+                    )
+                  }
+                />
+                Recommended Badge
+              </label>
+              <button
+                type="submit"
+                className="w-full py-2.5 rounded-xl bg-[#C6FF00] text-[#0A0A0A] font-bold text-xs hover:bg-[#d8ff4d] transition"
+              >
+                Save Plan Changes
+              </button>
+            </form>
+          ))}
         </div>
       )}
 
