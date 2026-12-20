@@ -23,7 +23,7 @@ export default function ContactPage() {
             {
               icon: MapPin,
               title: 'Club Address',
-              text: 'Matihari, लखनऊ, उत्तर प्रदेश',
+              text: 'Matihari, Lucknow, Uttar Pradesh',
             },
             {
               icon: Phone,
