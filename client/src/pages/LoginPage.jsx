@@ -11,7 +11,9 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [retrySeconds, setRetrySeconds] = useState(0);
   const [rateLimitMsg, setRateLimitMsg] = useState('');
-  const { login } = useAuth();
+  const [twoFactorTempToken, setTwoFactorTempToken] = useState('');
+  const [twoFactorCode, setTwoFactorCode] = useState('');
+  const { login, verifyTwoFactor } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -44,11 +46,16 @@ export default function LoginPage() {
         ...form,
         email: form.email.trim().toLowerCase(),
       });
+      if (data.requiresTwoFactor) {
+        setTwoFactorTempToken(data.tempToken);
+        toast.success('Enter your 6-digit authenticator or recovery code.');
+        return;
+      }
       toast.success(data.message || 'Welcome back!');
       if (fromPath) {
         navigate(fromPath, { replace: true });
       } else {
-        navigate(data.user?.role === 'admin' ? '/admin/dashboard' : '/dashboard', {
+        navigate(data.user?.role && data.user.role !== 'user' ? '/admin/dashboard' : '/dashboard', {
           replace: true,
         });
       }
@@ -99,6 +106,61 @@ export default function LoginPage() {
           </div>
         )}
 
+        {twoFactorTempToken ? (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setLoading(true);
+              try {
+                const data = await verifyTwoFactor({
+                  tempToken: twoFactorTempToken,
+                  code: twoFactorCode.trim(),
+                });
+                toast.success(data.message || 'Authenticated!');
+                navigate(
+                  data.user?.role && data.user.role !== 'user' ? '/admin/dashboard' : '/dashboard',
+                  { replace: true }
+                );
+              } catch (err) {
+                toast.error(getErrorMessage(err));
+              } finally {
+                setLoading(false);
+              }
+            }}
+            className="space-y-4"
+          >
+            <div>
+              <label className="block text-xs font-medium text-neutral-400 mb-1.5">
+                Authenticator / Recovery Code
+              </label>
+              <input
+                type="text"
+                required
+                value={twoFactorCode}
+                onChange={(e) => setTwoFactorCode(e.target.value)}
+                placeholder="123456 or XXXX-XXXX"
+                className="w-full px-4 py-3 rounded-xl bg-[#0A0A0A] border border-white/10 text-white text-sm font-mono focus:outline-none focus:border-[#C6FF00]"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 rounded-xl bg-[#C6FF00] text-[#0A0A0A] font-bold text-sm hover:bg-[#d8ff4d] transition shadow-neon disabled:opacity-60"
+            >
+              {loading ? 'Verifying...' : 'Verify 2FA Code'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTwoFactorTempToken('');
+                setTwoFactorCode('');
+              }}
+              className="w-full py-2 text-xs text-neutral-400 hover:text-white"
+            >
+              Back to password login
+            </button>
+          </form>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-neutral-400 mb-1.5">
@@ -159,6 +221,7 @@ export default function LoginPage() {
             </span>
           </button>
         </form>
+        )}
 
         <p className="text-center text-xs text-neutral-400 mt-6">
           New to FitZone?{' '}

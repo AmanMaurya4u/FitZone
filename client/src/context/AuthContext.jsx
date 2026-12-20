@@ -27,6 +27,14 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (credentials) => {
     const { data } = await api.post('/auth/login', credentials);
+    if (!data.requiresTwoFactor && data.user) {
+      setUser(data.user);
+    }
+    return data;
+  };
+
+  const verifyTwoFactor = async (payload) => {
+    const { data } = await api.post('/auth/verify-2fa', payload);
     setUser(data.user);
     return data;
   };
@@ -51,8 +59,9 @@ export const AuthProvider = ({ children }) => {
         user,
         loading,
         isAuthenticated: Boolean(user),
-        isAdmin: user?.role === 'admin',
+        isAdmin: Boolean(user && user.role !== 'user'),
         login,
+        verifyTwoFactor,
         register,
         logout,
         refreshUser: fetchCurrentUser,
