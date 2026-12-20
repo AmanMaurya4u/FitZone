@@ -4,6 +4,7 @@ import Trainer from '../models/Trainer.js';
 import Gallery from '../models/Gallery.js';
 import Enquiry from '../models/Enquiry.js';
 import { asyncHandler } from '../middleware/errorMiddleware.js';
+import { computeCouponDiscount } from './paymentController.js';
 
 export const getMembershipPlans = asyncHandler(async (req, res) => {
   const plans = await MembershipPlan.find({ isActive: true }).sort({
@@ -54,5 +55,21 @@ export const createEnquiry = asyncHandler(async (req, res) => {
     success: true,
     message: 'Thank you for reaching out! Our team will contact you shortly.',
     enquiry,
+  });
+});
+
+export const validateCoupon = asyncHandler(async (req, res) => {
+  const { planId, couponCode } = req.body;
+  const plan = await MembershipPlan.findById(planId);
+  if (!plan || !plan.isActive) {
+    return res.status(404).json({ success: false, message: 'Membership plan not found.' });
+  }
+  const { discountAmount, coupon } = await computeCouponDiscount(couponCode, plan.price);
+  res.status(200).json({
+    success: true,
+    originalAmount: plan.price,
+    discountAmount,
+    finalAmount: Math.max(1, plan.price - discountAmount),
+    couponCode: coupon?.code || '',
   });
 });
