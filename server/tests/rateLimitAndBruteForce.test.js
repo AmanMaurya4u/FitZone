@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import User from '../models/User.js';
+import AdminSession from '../models/AdminSession.js';
 import { login } from '../controllers/authController.js';
 import { MongoRateLimitStore } from '../middleware/rateLimitMiddleware.js';
 
@@ -51,6 +52,8 @@ describe('Account-Based Login Brute-Force Protection', () => {
   it('normalizes email case, locks after 5 failures with Retry-After, and resets on success', async () => {
     process.env.JWT_SECRET = 'test_jwt_secret_for_bruteforce_tests_64_chars';
     const origFindOne = User.findOne;
+    const origCreateSession = AdminSession.create;
+    AdminSession.create = async () => ({});
 
     let queriedEmail = '';
     const fakeUser = {
@@ -128,6 +131,7 @@ describe('Account-Based Login Brute-Force Protection', () => {
       assert.equal(fakeUser.lockUntil, null);
     } finally {
       User.findOne = origFindOne;
+      AdminSession.create = origCreateSession;
     }
   });
 });
