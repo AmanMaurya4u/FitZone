@@ -4,12 +4,12 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
-import rateLimit from 'express-rate-limit';
 
 import { connectDB, getDBStatus } from './config/db.js';
 import { isRazorpayConfigured } from './config/razorpay.js';
 import { seedDatabaseIfEmpty } from './utils/seed.js';
 import { errorHandler, notFoundHandler } from './middleware/errorMiddleware.js';
+import { generalApiLimiter } from './middleware/rateLimitMiddleware.js';
 
 import authRoutes from './routes/authRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
@@ -23,8 +23,8 @@ dotenv.config();
 
 const app = express();
 
-// Trust reverse proxy (Render, Railway, Vercel, Nginx) for rate-limiting & secure cookies
-app.set('trust proxy', 1);
+// Trust explicitly configured reverse proxy hop count (Render/Vercel = 1)
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 1));
 
 // Security & logging
 app.use(helmet());
@@ -64,14 +64,8 @@ app.use(
   })
 );
 
-// Rate limiting for API endpoints
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 300,
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-app.use('/api', apiLimiter);
+// Rate limiting for API endpoints (MongoDB-backed; skips Razorpay webhook)
+app.use('/api', generalApiLimiter);
 
 // Razorpay webhook MUST receive raw body before express.json()
 app.post(
