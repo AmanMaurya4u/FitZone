@@ -1,5 +1,23 @@
 import { Link } from 'react-router-dom';
-import { Dumbbell, Mail, Phone, MapPin, Instagram, Youtube, Twitter } from 'lucide-react';
+import { Dumbbell, Mail, Phone, MapPin, Github, Linkedin, Twitter } from 'lucide-react';
+
+const SOCIAL_LINKS = [
+  {
+    name: 'GitHub',
+    href: 'https://github.com/AmanMaurya4u',
+    icon: Github,
+  },
+  {
+    name: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/aman-maurya-b282412b4/',
+    icon: Linkedin,
+  },
+  {
+    name: 'X (Twitter)',
+    href: 'https://x.com/AmanMau06',
+    icon: Twitter,
+  },
+];
 
 export default function Footer() {
   return (
@@ -20,11 +38,14 @@ export default function Footer() {
               athletes and everyday lifters committed to building their strongest self.
             </p>
             <div className="flex items-center gap-3">
-              {[Instagram, Youtube, Twitter].map((Icon, idx) => (
+              {SOCIAL_LINKS.map(({ name, href, icon: Icon }) => (
                 <a
-                  key={idx}
-                  href="#social"
-                  onClick={(e) => e.preventDefault()}
+                  key={name}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={name}
+                  title={name}
                   className="w-9 h-9 rounded-lg bg-white/5 hover:bg-[#C6FF00] hover:text-[#0A0A0A] text-neutral-300 flex items-center justify-center transition"
                 >
                   <Icon className="w-4 h-4" />
