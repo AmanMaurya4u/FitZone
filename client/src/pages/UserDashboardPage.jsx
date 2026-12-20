@@ -16,6 +16,8 @@ import {
   TrendingUp,
   Trash2,
   X,
+  QrCode,
+  Bell,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -50,6 +52,8 @@ export default function UserDashboardPage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteForm, setDeleteForm] = useState({ currentPassword: '', confirmation: '' });
   const [deleting, setDeleting] = useState(false);
+  const [qrPass, setQrPass] = useState(null);
+  const [notifications, setNotifications] = useState([]);
 
   const [profileForm, setProfileForm] = useState({
     fullName: user?.fullName || '',
@@ -85,6 +89,10 @@ export default function UserDashboardPage() {
       }
     };
     loadDashboard();
+    api
+      .get('/user/notifications')
+      .then((res) => setNotifications(res.data.notifications || []))
+      .catch(() => {});
   }, []);
 
   const handleProfileSave = async (e) => {
@@ -392,10 +400,91 @@ export default function UserDashboardPage() {
                     <TrendingUp className="w-4 h-4 text-primary" />
                     <span>Progress Tracking</span>
                   </Link>
+                  {activeMembership && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const { data } = await api.get('/user/attendance/qr');
+                          setQrPass(data);
+                        } catch (err) {
+                          toast.error(getErrorMessage(err));
+                        }
+                      }}
+                      className="w-full p-3.5 rounded-xl bg-primary-container border border-primary/40 hover:border-primary flex items-center gap-3 text-sm font-semibold text-primary transition"
+                    >
+                      <QrCode className="w-4 h-4" />
+                      <span>Generate Gym Entry QR</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
           </div>
+
+          {qrPass && (
+            <div className="rounded-2xl bg-surface-secondary border border-primary/40 p-6 flex flex-col sm:flex-row items-center gap-6">
+              <img
+                src={qrPass.qrCodeDataUrl}
+                alt="Gym Entry QR Pass"
+                className="w-36 h-36 rounded-xl bg-white p-2"
+              />
+              <div className="flex-1">
+                <span className="text-xs font-bold uppercase text-primary">
+                  ACTIVE ENTRY PASS (EXPIRES IN {qrPass.expiresInSeconds}S)
+                </span>
+                <h3 className="font-display text-2xl text-white mt-1">
+                  SCAN AT RECEPTION
+                </h3>
+                <p className="text-xs text-on-surface-secondary mt-1 mb-3">
+                  Single-use signed QR token for attendance check-in.
+                </p>
+                <p className="font-mono text-[11px] text-neutral-400 break-all bg-surface p-2 rounded-lg border border-outline">
+                  {qrPass.qrToken}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {notifications.length > 0 && (
+            <div className="rounded-2xl bg-surface-secondary border border-outline p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <Bell className="w-4 h-4 text-primary" />
+                <h3 className="font-display text-2xl text-white">NOTIFICATIONS</h3>
+              </div>
+              <div className="space-y-2.5">
+                {notifications.slice(0, 5).map((n) => (
+                  <div
+                    key={n._id}
+                    className={`p-3.5 rounded-xl border text-xs flex items-center justify-between gap-4 ${
+                      n.isRead
+                        ? 'bg-surface border-outline text-on-surface-secondary'
+                        : 'bg-primary-container/30 border-primary/40 text-white'
+                    }`}
+                  >
+                    <div>
+                      <div className="font-semibold">{n.title}</div>
+                      <div className="mt-0.5 opacity-80">{n.message}</div>
+                    </div>
+                    {!n.isRead && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await api.patch(`/user/notifications/${n._id}/read`).catch(() => {});
+                          setNotifications((prev) =>
+                            prev.map((x) => (x._id === n._id ? { ...x, isRead: true } : x))
+                          );
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-primary text-surface font-bold shrink-0"
+                      >
+                        Mark Read
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

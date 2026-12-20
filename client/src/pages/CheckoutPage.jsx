@@ -15,6 +15,9 @@ export default function CheckoutPage() {
   const [plan, setPlan] = useState(location.state?.plan || null);
   const [loadingPlan, setLoadingPlan] = useState(!location.state?.plan);
   const [processing, setProcessing] = useState(false);
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [validatingCoupon, setValidatingCoupon] = useState(false);
 
   useEffect(() => {
     refreshUser();
@@ -47,7 +50,10 @@ export default function CheckoutPage() {
       // 1. Fetch latest authenticated user details & create Razorpay order on backend
       const [{ data: meData }, { data: orderData }] = await Promise.all([
         api.get('/auth/me'),
-        api.post('/payments/create-order', { planId: plan._id }),
+        api.post('/payments/create-order', {
+          planId: plan._id,
+          ...(appliedCoupon?.couponCode && { couponCode: appliedCoupon.couponCode }),
+        }),
       ]);
 
       const activeUser = meData?.user || user;
@@ -216,16 +222,55 @@ export default function CheckoutPage() {
                 {plan.durationMonths} {plan.durationMonths === 1 ? 'Month' : 'Months'}
               </span>
             </div>
+            {appliedCoupon && (
+              <div className="flex justify-between text-[#C6FF00]">
+                <span>Coupon ({appliedCoupon.couponCode})</span>
+                <span>-₹{Number(appliedCoupon.discountAmount).toLocaleString('en-IN')}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-neutral-400">Taxes</span>
               <span className="text-white">Included</span>
             </div>
           </div>
 
+          <div className="flex gap-2 py-4 border-b border-white/10">
+            <input
+              type="text"
+              value={couponInput}
+              onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+              placeholder="Promo coupon code"
+              className="flex-1 px-3 py-2 rounded-xl bg-[#0A0A0A] border border-white/10 text-xs text-white font-mono uppercase focus:outline-none focus:border-[#C6FF00]"
+            />
+            <button
+              type="button"
+              disabled={validatingCoupon || !couponInput.trim()}
+              onClick={async () => {
+                setValidatingCoupon(true);
+                try {
+                  const { data } = await api.post('/public/validate-coupon', {
+                    planId: plan._id,
+                    couponCode: couponInput.trim(),
+                  });
+                  setAppliedCoupon(data);
+                  toast.success(`Coupon ${data.couponCode} applied!`);
+                } catch (err) {
+                  setAppliedCoupon(null);
+                  toast.error(getErrorMessage(err));
+                } finally {
+                  setValidatingCoupon(false);
+                }
+              }}
+              className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white disabled:opacity-50"
+            >
+              {validatingCoupon ? '...' : 'Apply'}
+            </button>
+          </div>
+
           <div className="flex items-baseline justify-between py-5">
             <span className="text-sm font-semibold text-neutral-300">Total Payable</span>
             <span className="font-display text-4xl text-[#C6FF00]">
-              ₹{Number(plan.price).toLocaleString('en-IN')}
+              ₹{Number(appliedCoupon ? appliedCoupon.finalAmount : plan.price).toLocaleString('en-IN')}
             </span>
           </div>
 
