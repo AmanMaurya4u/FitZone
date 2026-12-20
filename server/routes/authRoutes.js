@@ -2,6 +2,7 @@ import express from 'express';
 import {
   register,
   login,
+  verifyTwoFactorLogin,
   logout,
   getMe,
   forgotPassword,
@@ -27,6 +28,7 @@ router.use(requireDatabase);
 
 router.post('/register', registerLimiter, registerValidation, validateRequest, register);
 router.post('/login', loginIpLimiter, loginValidation, validateRequest, login);
+router.post('/verify-2fa', loginIpLimiter, verifyTwoFactorLogin);
 router.post('/logout', logout);
 router.get('/me', protect, getMe);
 router.post(

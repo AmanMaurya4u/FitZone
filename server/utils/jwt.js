@@ -1,11 +1,12 @@
 import jwt from 'jsonwebtoken';
+import { getPermissionsForRole } from './rbac.js';
 
-export const signToken = (userId) => {
+export const signToken = (userId, extraClaims = {}) => {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
     throw new Error('JWT_SECRET is not configured');
   }
-  return jwt.sign({ id: userId }, secret, {
+  return jwt.sign({ id: userId, ...extraClaims }, secret, {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });
 };
@@ -26,8 +27,14 @@ export const getCookieOptions = (req) => {
   };
 };
 
-export const sendAuthCookie = (res, user, statusCode = 200, message = 'Success') => {
-  const token = signToken(user._id);
+export const sendAuthCookie = async (
+  res,
+  user,
+  statusCode = 200,
+  message = 'Success',
+  tokenClaims = {}
+) => {
+  const token = signToken(user._id, tokenClaims);
   const cookieDays = Number(process.env.COOKIE_EXPIRE_DAYS || 7);
 
   res.cookie('fitzone_token', token, {
@@ -35,15 +42,21 @@ export const sendAuthCookie = (res, user, statusCode = 200, message = 'Success')
     maxAge: cookieDays * 24 * 60 * 60 * 1000,
   });
 
+  const permissions = await getPermissionsForRole(user.role);
+
   const safeUser = {
     _id: user._id,
     fullName: user.fullName,
     email: user.email,
     mobile: user.mobile,
     role: user.role,
+    permissions,
+    accountStatus: user.accountStatus || (user.isActive ? 'active' : 'blocked'),
+    twoFactorEnabled: Boolean(user.twoFactorEnabled),
     gender: user.gender,
     fitnessGoal: user.fitnessGoal,
     avatar: user.avatar,
+    notificationPreferences: user.notificationPreferences,
     createdAt: user.createdAt,
   };
 
