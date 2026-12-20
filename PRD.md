@@ -217,7 +217,7 @@ MongoDB collections implemented via Mongoose schemas with timestamps and indexes
 
 ## 16. Security Requirements
 - `helmet` security headers and `cors` restricted to `CLIENT_URL` with `credentials: true`.
-- `express-rate-limit` on `/api` routes (300 requests / 15 min window).
+- `express-rate-limit` backed by a persistent MongoDB TTL store (`RateLimitRecord`) with endpoint-specific limits (Failed Login: 5/15m IP + account cooldown, Registration: 5/1h, Forgot Password: 3/30m, Change Password: 5/15m, Payment Order: 10/10m, Account Deletion: 5/15m, General API: 300/15m; Razorpay webhook excluded).
 - Input validation via `express-validator` and Mongoose schema validation.
 - HTTP-only cookies for JWT; no credentials or secrets committed to source control (`.env.example` templates provided).
 
