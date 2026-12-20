@@ -1,0 +1,9 @@
+# FitZone — Phased Admin Implementation Roadmap
+
+1. **Phase 1: Project Audit & Roadmap** *(Complete)* — Baseline codebase scan, gap analysis, and `qrcode` dependency installation.
+2. **Phase 2: RBAC, Admin Security, Sessions & Audit Logs** — `Role`, `AdminSession`, `AuditLog` models; RFC-6238 TOTP 2FA (`crypto` + AES-256-GCM encrypted secrets + hashed recovery codes); `requirePermission()` middleware; session tracking & revocation; audit logging utility + routes.
+3. **Phase 3: Analytics, User Management, Plans & Coupons** — `Coupon` model; expanded `/api/admin/analytics` with date-range filtering & gross/net revenue; user status actions (`block`, `unblock`, `suspend`, `reactivate`), member history, membership extension with mandatory reason; plan creation/activation & coupon CRUD + server-side checkout validation.
+4. **Phase 4: Payments, Reconciliation & Refunds** — `Refund` model; Razorpay Test Mode full/partial refund API with idempotency, mandatory reason, webhook reconciliation (`refund.processed`), and gross/refund/net accounting.
+5. **Phase 5: Trainer Management & QR Attendance** — Extend `Trainer` schema (schedule, availability, active flag, assigned members, appointments); `Attendance` model + signed time-limited QR token generation, check-in/check-out, replay prevention, and manual entry.
+6. **Phase 6: Website CMS, Notifications & Reports** — `WebsiteContent` model + public/admin CMS endpoints + XSS sanitization; `Notification` model + preferences + in-app center + email dispatch; unified CSV/Excel/PDF report generator with formula-injection protection.
+7. **Phase 7: Frontend Admin UI, Regression Tests & Final Docs** — Modular Admin Dashboard sidebar (all 15 sections), CMS integration on public pages, User Dashboard QR Pass & Notification bell, comprehensive unit/regression tests, `npm audit`, `vite build`, and all 6 `docs/audit/ADMIN_*.md` deliverables + `PRD.md` / `README.md` / `.env.example` updates.
