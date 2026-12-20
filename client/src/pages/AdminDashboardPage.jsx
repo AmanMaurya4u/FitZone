@@ -16,27 +16,53 @@ import {
   Inbox,
   Tag,
   Receipt,
+  QrCode,
+  Globe,
+  Bell,
+  FileText,
+  KeyRound,
+  Activity,
+  RotateCcw,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   Tooltip,
   CartesianGrid,
 } from 'recharts';
 import toast from 'react-hot-toast';
-import api, { getErrorMessage } from '../services/api';
+import api, { showErrorToast } from '../services/api';
 import DashboardSidebarLayout from '../layouts/DashboardSidebarLayout';
+import {
+  CouponsPanel,
+  RefundsPanel,
+  AttendancePanel,
+  WebsiteCmsPanel,
+  NotificationsAndReportsPanel,
+  RolesAndAuditPanel,
+  AdminSecurityPanel,
+} from '../components/admin/AdminExtraPanels';
 
 const TABS = [
-  { id: 'overview', label: 'Overview', icon: BarChart3 },
-  { id: 'users', label: 'User Management', icon: Users },
+  { id: 'overview', label: 'Dashboard', icon: BarChart3 },
+  { id: 'users', label: 'Users', icon: Users },
   { id: 'memberships', label: 'Memberships', icon: ShieldCheck },
+  { id: 'plans', label: 'Plans & Coupons', icon: Tag },
   { id: 'payments', label: 'Payments', icon: CreditCard },
-  { id: 'plans', label: 'Plans', icon: Tag },
+  { id: 'refunds', label: 'Refunds', icon: RotateCcw },
   { id: 'trainers', label: 'Trainers', icon: Dumbbell },
+  { id: 'attendance', label: 'Attendance', icon: QrCode },
+  { id: 'cms', label: 'Website Content', icon: Globe },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'reports', label: 'Reports', icon: FileText },
+  { id: 'roles', label: 'Roles & Permissions', icon: KeyRound },
+  { id: 'audit', label: 'Activity Logs', icon: Activity },
+  { id: 'security', label: 'Security', icon: ShieldCheck },
   { id: 'gallery', label: 'Gallery', icon: Image },
   { id: 'enquiries', label: 'Enquiries', icon: Inbox },
 ];
@@ -118,10 +144,10 @@ export default function AdminDashboardPage() {
 
   const loadAnalytics = async () => {
     try {
-      const { data } = await api.get('/admin/analytics');
+      const { data } = await api.get('/admin/analytics/advanced');
       setAnalytics(data);
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      showErrorToast(err);
     } finally {
       setLoading(false);
     }
@@ -139,7 +165,7 @@ export default function AdminDashboardPage() {
           setUsers(r.data.users || []);
           if (r.data.pagination) setUserPagination(r.data.pagination);
         })
-        .catch((e) => toast.error(getErrorMessage(e)));
+        .catch((e) => showErrorToast(e));
     } else if (tab === 'memberships') {
       api
         .get('/admin/memberships', { params: { status: membershipFilter, page: membershipPage, limit: 15 } })
@@ -147,7 +173,7 @@ export default function AdminDashboardPage() {
           setMemberships(r.data.memberships || []);
           if (r.data.pagination) setMembershipPagination(r.data.pagination);
         })
-        .catch((e) => toast.error(getErrorMessage(e)));
+        .catch((e) => showErrorToast(e));
     } else if (tab === 'payments') {
       api
         .get('/admin/payments', { params: { status: paymentFilter, page: paymentPage, limit: 15 } })
@@ -155,27 +181,27 @@ export default function AdminDashboardPage() {
           setPayments(r.data.payments || []);
           if (r.data.pagination) setPaymentPagination(r.data.pagination);
         })
-        .catch((e) => toast.error(getErrorMessage(e)));
+        .catch((e) => showErrorToast(e));
     } else if (tab === 'plans') {
       api
         .get('/public/plans')
         .then((r) => setPlans(r.data.plans || []))
-        .catch((e) => toast.error(getErrorMessage(e)));
+        .catch((e) => showErrorToast(e));
     } else if (tab === 'trainers') {
       api
         .get('/public/trainers')
         .then((r) => setTrainers(r.data.trainers || []))
-        .catch((e) => toast.error(getErrorMessage(e)));
+        .catch((e) => showErrorToast(e));
     } else if (tab === 'gallery') {
       api
         .get('/public/gallery')
         .then((r) => setGallery(r.data.items || []))
-        .catch((e) => toast.error(getErrorMessage(e)));
+        .catch((e) => showErrorToast(e));
     } else if (tab === 'enquiries') {
       api
         .get('/admin/enquiries')
         .then((r) => setEnquiries(r.data.enquiries || []))
-        .catch((e) => toast.error(getErrorMessage(e)));
+        .catch((e) => showErrorToast(e));
     }
   }, [tab, userSearch, userPage, membershipFilter, membershipPage, paymentFilter, paymentPage]);
 
@@ -204,7 +230,7 @@ export default function AdminDashboardPage() {
       toast.success(data.message);
       setUsers((prev) => prev.map((u) => (u._id === id ? data.user : u)));
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      showErrorToast(err);
     }
   };
 
@@ -222,7 +248,7 @@ export default function AdminDashboardPage() {
       });
       toast.success('Trainer added!');
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      showErrorToast(err);
     }
   };
 
@@ -232,7 +258,7 @@ export default function AdminDashboardPage() {
       setTrainers((prev) => prev.filter((t) => t._id !== id));
       toast.success('Trainer removed');
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      showErrorToast(err);
     }
   };
 
@@ -244,7 +270,7 @@ export default function AdminDashboardPage() {
       setNewGallery({ title: '', category: 'Strength Zone', imageUrl: '', caption: '' });
       toast.success('Gallery item added!');
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      showErrorToast(err);
     }
   };
 
@@ -254,7 +280,7 @@ export default function AdminDashboardPage() {
       setGallery((prev) => prev.filter((g) => g._id !== id));
       toast.success('Gallery item deleted');
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      showErrorToast(err);
     }
   };
 
@@ -264,7 +290,7 @@ export default function AdminDashboardPage() {
       setEnquiries((prev) => prev.map((enq) => (enq._id === id ? data.enquiry : enq)));
       toast.success('Enquiry status updated');
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      showErrorToast(err);
     }
   };
 
@@ -791,7 +817,8 @@ export default function AdminDashboardPage() {
       )}
 
       {tab === 'plans' && (
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="space-y-8">
+          <div className="grid md:grid-cols-3 gap-6">
           {plans.map((pl) => (
             <form
               key={pl._id}
@@ -807,7 +834,7 @@ export default function AdminDashboardPage() {
                   setPlans((prev) => prev.map((x) => (x._id === pl._id ? data.plan : x)));
                   toast.success(`${pl.name} updated!`);
                 } catch (err) {
-                  toast.error(getErrorMessage(err));
+                  showErrorToast(err);
                 }
               }}
               className="glass-card rounded-2xl p-6 border border-white/10 space-y-4"
@@ -872,7 +899,18 @@ export default function AdminDashboardPage() {
             </form>
           ))}
         </div>
+          <CouponsPanel />
+        </div>
       )}
+
+      {tab === 'refunds' && <RefundsPanel />}
+      {tab === 'attendance' && <AttendancePanel />}
+      {tab === 'cms' && <WebsiteCmsPanel />}
+      {tab === 'notifications' && <NotificationsAndReportsPanel mode="notifications" />}
+      {tab === 'reports' && <NotificationsAndReportsPanel mode="reports" />}
+      {tab === 'roles' && <RolesAndAuditPanel mode="roles" />}
+      {tab === 'audit' && <RolesAndAuditPanel mode="audit" />}
+      {tab === 'security' && <AdminSecurityPanel />}
 
       {tab === 'enquiries' && (
         <div className="space-y-4">
