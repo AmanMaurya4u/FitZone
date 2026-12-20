@@ -33,8 +33,43 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['user', 'admin'],
+      enum: ['super_admin', 'admin', 'manager', 'trainer', 'receptionist', 'user'],
       default: 'user',
+    },
+    accountStatus: {
+      type: String,
+      enum: ['active', 'blocked', 'suspended'],
+      default: 'active',
+    },
+    assignedTrainer: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Trainer',
+      default: null,
+    },
+    twoFactorEnabled: {
+      type: Boolean,
+      default: false,
+    },
+    twoFactorSecretEncrypted: {
+      type: String,
+      select: false,
+      default: '',
+    },
+    twoFactorRecoveryHashes: {
+      type: [String],
+      select: false,
+      default: [],
+    },
+    lastLoginAt: {
+      type: Date,
+    },
+    lastLoginIp: {
+      type: String,
+      default: '',
+    },
+    notificationPreferences: {
+      emailReminders: { type: Boolean, default: true },
+      promotional: { type: Boolean, default: true },
     },
     avatar: {
       type: String,

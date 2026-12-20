@@ -4,6 +4,7 @@ import User from '../models/User.js';
 import MembershipPlan from '../models/MembershipPlan.js';
 import Trainer from '../models/Trainer.js';
 import Gallery from '../models/Gallery.js';
+import { seedRolesIfEmpty } from './rbac.js';
 
 dotenv.config();
 
@@ -148,6 +149,8 @@ export const DEFAULT_GALLERY = [
 ];
 
 export const seedDatabaseIfEmpty = async () => {
+  await seedRolesIfEmpty();
+
   const planCount = await MembershipPlan.countDocuments();
   if (planCount === 0) {
     await MembershipPlan.insertMany(DEFAULT_PLANS);
