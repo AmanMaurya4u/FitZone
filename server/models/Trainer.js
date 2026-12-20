@@ -36,6 +36,30 @@ const trainerSchema = new mongoose.Schema(
       instagram: { type: String, default: '' },
       linkedin: { type: String, default: '' },
     },
+    availability: {
+      type: String,
+      enum: ['available', 'busy', 'on-leave'],
+      default: 'available',
+    },
+    workingSchedule: [
+      {
+        day: { type: String, trim: true },
+        startTime: { type: String, trim: true },
+        endTime: { type: String, trim: true },
+      },
+    ],
+    appointments: [
+      {
+        member: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        scheduledAt: { type: Date },
+        topic: { type: String, trim: true, default: 'Personal Training' },
+        status: {
+          type: String,
+          enum: ['scheduled', 'completed', 'cancelled'],
+          default: 'scheduled',
+        },
+      },
+    ],
     isActive: {
       type: Boolean,
       default: true,
