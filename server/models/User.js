@@ -64,6 +64,14 @@ const userSchema = new mongoose.Schema(
     deletedAt: {
       type: Date,
     },
+    failedLoginAttempts: {
+      type: Number,
+      default: 0,
+    },
+    lockUntil: {
+      type: Date,
+      default: null,
+    },
     razorpayCustomerId: {
       type: String,
       default: '',
