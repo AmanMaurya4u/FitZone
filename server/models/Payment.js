@@ -29,9 +29,40 @@ const paymentSchema = new mongoose.Schema(
       trim: true,
     },
     amount: {
-      type: Number, // in INR
+      type: Number, // final payable in INR
       required: true,
       min: 1,
+    },
+    originalAmount: {
+      type: Number,
+      default: 0,
+    },
+    discountAmount: {
+      type: Number,
+      default: 0,
+    },
+    couponCode: {
+      type: String,
+      default: '',
+      uppercase: true,
+      trim: true,
+    },
+    couponReserved: {
+      type: Boolean,
+      default: false,
+    },
+    couponSettled: {
+      type: Boolean,
+      default: false,
+    },
+    refundedAmount: {
+      type: Number,
+      default: 0,
+    },
+    refundStatus: {
+      type: String,
+      enum: ['none', 'partial', 'full'],
+      default: 'none',
     },
     currency: {
       type: String,
@@ -39,7 +70,7 @@ const paymentSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['created', 'pending', 'captured', 'failed'],
+      enum: ['created', 'pending', 'captured', 'failed', 'refunded'],
       default: 'created',
     },
     receiptNumber: {

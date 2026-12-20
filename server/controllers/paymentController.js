@@ -3,6 +3,8 @@ import MembershipPlan from '../models/MembershipPlan.js';
 import Payment from '../models/Payment.js';
 import Membership from '../models/Membership.js';
 import User from '../models/User.js';
+import Coupon from '../models/Coupon.js';
+import Refund from '../models/Refund.js';
 import { getRazorpayClient } from '../config/razorpay.js';
 import { AppError, asyncHandler } from '../middleware/errorMiddleware.js';
 import { activateMembershipForPayment } from '../utils/membershipHelper.js';
@@ -15,8 +17,103 @@ const generateReceiptNumber = () =>
     .toString('hex')
     .toUpperCase()}`;
 
+export const computeCouponDiscount = async (couponCode, originalPrice) => {
+  if (!couponCode) return { discountAmount: 0, coupon: null };
+  const code = String(couponCode).trim().toUpperCase();
+  const coupon = await Coupon.findOne({ code, isActive: true });
+  if (!coupon) throw new AppError('Invalid or inactive coupon code.', 400);
+  if (new Date(coupon.expiresAt) <= new Date()) {
+    throw new AppError('This coupon has expired.', 400);
+  }
+  if (coupon.usageLimit > 0 && coupon.usedCount + (coupon.reservedCount || 0) >= coupon.usageLimit) {
+    throw new AppError('Coupon usage limit has been reached.', 409);
+  }
+  if (originalPrice < (coupon.minOrderAmount || 0)) {
+    throw new AppError(`Minimum order amount of ₹${coupon.minOrderAmount} required for this coupon.`, 400);
+  }
+
+  let discount =
+    coupon.discountType === 'percentage'
+      ? Math.round((originalPrice * coupon.discountValue) / 100)
+      : Math.round(coupon.discountValue);
+
+  if (coupon.discountType === 'percentage' && coupon.maxDiscountAmount > 0) {
+    discount = Math.min(discount, coupon.maxDiscountAmount);
+  }
+  discount = Math.min(discount, Math.max(0, originalPrice - 1));
+  return { discountAmount: discount, coupon };
+};
+
+export const reserveCouponSlot = async (couponCode) => {
+  if (!couponCode) return false;
+  const code = String(couponCode).trim().toUpperCase();
+  const reserved = await Coupon.findOneAndUpdate(
+    {
+      code,
+      isActive: true,
+      expiresAt: { $gt: new Date() },
+      $expr: {
+        $or: [
+          { $eq: ['$usageLimit', 0] },
+          {
+            $lt: [
+              { $add: ['$usedCount', { $ifNull: ['$reservedCount', 0] }] },
+              '$usageLimit',
+            ],
+          },
+        ],
+      },
+    },
+    { $inc: { reservedCount: 1 } },
+    { new: true }
+  );
+  if (!reserved) {
+    throw new AppError('Coupon usage limit has been reached.', 409);
+  }
+  return true;
+};
+
+export const settleCouponOnCapture = async (payment) => {
+  if (!payment?.couponCode) return false;
+  const claimed = await Payment.findOneAndUpdate(
+    { _id: payment._id, couponSettled: { $ne: true } },
+    { $set: { couponSettled: true, couponReserved: false } },
+    { new: true }
+  );
+  if (!claimed) return false;
+
+  if (payment.couponReserved) {
+    await Coupon.updateOne(
+      { code: payment.couponCode, reservedCount: { $gt: 0 } },
+      { $inc: { usedCount: 1, reservedCount: -1 } }
+    );
+  } else {
+    await Coupon.updateOne(
+      { code: payment.couponCode },
+      { $inc: { usedCount: 1 } }
+    );
+  }
+  return true;
+};
+
+export const releaseCouponReservation = async (payment) => {
+  if (!payment?.couponCode || !payment.couponReserved) return false;
+  const released = await Payment.findOneAndUpdate(
+    { _id: payment._id, couponReserved: true, couponSettled: { $ne: true } },
+    { $set: { couponReserved: false, couponSettled: true } },
+    { new: true }
+  );
+  if (!released) return false;
+
+  await Coupon.updateOne(
+    { code: payment.couponCode, reservedCount: { $gt: 0 } },
+    { $inc: { reservedCount: -1 } }
+  );
+  return true;
+};
+
 export const createOrder = asyncHandler(async (req, res, next) => {
-  const { planId } = req.body;
+  const { planId, couponCode } = req.body;
   if (!planId) {
     return next(new AppError('Membership plan ID is required.', 400));
   }
@@ -25,6 +122,9 @@ export const createOrder = asyncHandler(async (req, res, next) => {
   if (!plan || !plan.isActive) {
     return next(new AppError('Selected membership plan is not available.', 404));
   }
+
+  const { discountAmount, coupon } = await computeCouponDiscount(couponCode, plan.price);
+  const finalAmount = Math.max(1, plan.price - discountAmount);
 
   const razorpay = getRazorpayClient();
   if (!razorpay) {
@@ -66,25 +166,46 @@ export const createOrder = asyncHandler(async (req, res, next) => {
   }
 
   const receiptNumber = generateReceiptNumber();
-  const amountInPaise = Math.round(plan.price * 100);
+  const amountInPaise = Math.round(finalAmount * 100);
 
-  const order = await razorpay.orders.create({
-    amount: amountInPaise,
-    currency: 'INR',
-    receipt: receiptNumber,
-    payment_capture: 1,
-    notes: {
-      userId: currentUser._id.toString(),
-      planId: plan._id.toString(),
-      planName: plan.name,
-    },
-  });
+  let couponReserved = false;
+  if (coupon) {
+    couponReserved = await reserveCouponSlot(coupon.code);
+  }
+
+  let order;
+  try {
+    order = await razorpay.orders.create({
+      amount: amountInPaise,
+      currency: 'INR',
+      receipt: receiptNumber,
+      payment_capture: 1,
+      notes: {
+        userId: currentUser._id.toString(),
+        planId: plan._id.toString(),
+        planName: plan.name,
+        ...(coupon && { couponCode: coupon.code }),
+      },
+    });
+  } catch (err) {
+    if (couponReserved && coupon) {
+      await Coupon.updateOne(
+        { code: coupon.code, reservedCount: { $gt: 0 } },
+        { $inc: { reservedCount: -1 } }
+      ).catch(() => {});
+    }
+    throw err;
+  }
 
   const payment = await Payment.create({
     user: currentUser._id,
     plan: plan._id,
     razorpayOrderId: order.id,
-    amount: plan.price,
+    amount: finalAmount,
+    originalAmount: plan.price,
+    discountAmount,
+    couponCode: coupon ? coupon.code : '',
+    couponReserved,
     currency: 'INR',
     status: 'created',
     receiptNumber,
@@ -203,6 +324,8 @@ export const verifyPayment = asyncHandler(async (req, res, next) => {
   payment.paidAt = new Date();
   await payment.save();
 
+  await settleCouponOnCapture(payment);
+
   const plan = await MembershipPlan.findById(payment.plan);
   if (!plan) {
     return next(new AppError('Associated membership plan not found.', 404));
@@ -235,6 +358,7 @@ export const markPaymentFailed = asyncHandler(async (req, res, next) => {
     payment.status = 'failed';
     payment.failureReason = reason || 'Payment cancelled or failed by user';
     await payment.save();
+    await releaseCouponReservation(payment);
   }
 
   res.status(200).json({ success: true, payment });
@@ -261,6 +385,12 @@ export const razorpayWebhook = asyncHandler(async (req, res) => {
 
   const event = JSON.parse(req.body.toString('utf8'));
   const entity = event?.payload?.payment?.entity;
+  const refundEntity = event?.payload?.refund?.entity;
+
+  if (refundEntity?.id && (event.event === 'refund.processed' || event.event === 'refund.failed')) {
+    const newStatus = event.event === 'refund.processed' ? 'processed' : 'failed';
+    await Refund.updateOne({ razorpayRefundId: refundEntity.id }, { $set: { status: newStatus } });
+  }
 
   if (entity?.order_id) {
     const payment = await Payment.findOne({ razorpayOrderId: entity.order_id });
@@ -271,6 +401,8 @@ export const razorpayWebhook = asyncHandler(async (req, res) => {
         payment.method = entity.method || 'razorpay';
         payment.paidAt = new Date();
         await payment.save();
+
+        await settleCouponOnCapture(payment);
 
         const plan = await MembershipPlan.findById(payment.plan);
         if (plan) {
@@ -284,6 +416,7 @@ export const razorpayWebhook = asyncHandler(async (req, res) => {
         payment.status = 'failed';
         payment.failureReason = entity.error_description || 'Webhook reported payment failure';
         await payment.save();
+        await releaseCouponReservation(payment);
       }
     }
   }
