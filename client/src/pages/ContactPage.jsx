@@ -23,17 +23,17 @@ export default function ContactPage() {
             {
               icon: MapPin,
               title: 'Club Address',
-              text: '24/7 Power District, Indiranagar, Bengaluru 560038',
+              text: 'Matihari, लखनऊ, उत्तर प्रदेश',
             },
             {
               icon: Phone,
               title: 'Phone',
-              text: '+91 98765 43210',
+              text: '+91 9170353158',
             },
             {
               icon: Mail,
               title: 'Email',
-              text: 'support@fitzone.in',
+              text: 'mauryaman917035@gmail.com',
             },
             {
               icon: Clock,
