@@ -74,14 +74,14 @@ export default function Footer() {
 
           <div>
             <h4 className="font-display text-xl tracking-wider text-white mb-4">
-              MEMBERSHIP
+              MEMBER PORTAL
             </h4>
             <ul className="space-y-2.5 text-sm text-neutral-400">
-              <li><Link to="/plans" className="hover:text-[#C6FF00] transition">Monthly — ₹499</Link></li>
-              <li><Link to="/plans" className="hover:text-[#C6FF00] transition">Half-Yearly — ₹2,994</Link></li>
-              <li><Link to="/plans" className="hover:text-[#C6FF00] transition">Yearly — ₹5,988</Link></li>
               <li><Link to="/dashboard" className="hover:text-[#C6FF00] transition">Member Dashboard</Link></li>
               <li><Link to="/login" className="hover:text-[#C6FF00] transition">Member Login</Link></li>
+              <li><Link to="/register" className="hover:text-[#C6FF00] transition">Create Account</Link></li>
+              <li><Link to="/gallery" className="hover:text-[#C6FF00] transition">Gym Gallery</Link></li>
+              <li><Link to="/contact" className="hover:text-[#C6FF00] transition">Contact Support</Link></li>
             </ul>
           </div>
 
