@@ -15,6 +15,7 @@ import AnimatedCounter from '../components/AnimatedCounter';
 import PlanCard from '../components/PlanCard';
 import BMICalculatorWidget from '../components/BMICalculatorWidget';
 import ContactFormWidget from '../components/ContactFormWidget';
+import { useWebsiteContent } from '../hooks/useWebsiteContent';
 import {
   WHY_CHOOSE_US,
   GYM_FACILITIES,
@@ -24,6 +25,7 @@ import {
 } from '../data/staticContent';
 
 export default function HomePage() {
+  const cms = useWebsiteContent();
   const [plans, setPlans] = useState([]);
   const [trainers, setTrainers] = useState([]);
   const [gallery, setGallery] = useState([]);
@@ -70,16 +72,25 @@ export default function HomePage() {
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C6FF00]/15 border border-[#C6FF00]/40 text-[#C6FF00] text-xs font-bold tracking-widest uppercase mb-6">
               <Zap className="w-3.5 h-3.5" />
-              FITZONE PERFORMANCE CLUB
+              {cms.heroBadge || 'FITZONE PERFORMANCE CLUB'}
             </div>
 
+            {cms.announcementActive && cms.announcementText && (
+              <div className="mb-5 px-4 py-2.5 rounded-xl bg-[#C6FF00] text-[#0A0A0A] text-xs font-bold tracking-wide inline-block">
+                {cms.announcementText}
+              </div>
+            )}
+
             <h1 className="font-display text-6xl sm:text-7xl lg:text-8xl leading-[0.95] tracking-wide text-white mb-6">
-              BUILD YOUR <span className="text-[#C6FF00]">STRONGEST</span> SELF
+              {cms.heroTitle || (
+                <>
+                  BUILD YOUR <span className="text-[#C6FF00]">STRONGEST</span> SELF
+                </>
+              )}
             </h1>
 
             <p className="text-neutral-300 text-base sm:text-lg max-w-xl leading-relaxed mb-9">
-              Train inside a black-and-neon sanctuary built for serious strength,
-              metabolic conditioning, and sustainable transformation.
+              {cms.heroSubtitle}
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -527,9 +538,9 @@ export default function HomePage() {
               training? Send us an enquiry and our team will respond promptly.
             </p>
             <div className="space-y-3 text-sm text-neutral-300">
-              <p>📍 Matihari, Lucknow, Uttar Pradesh</p>
-              <p>📞 +91 9170353158</p>
-              <p>✉️ mauryaman917035@gmail.com</p>
+              <p>📍 {cms.address}</p>
+              <p>📞 {cms.phone}</p>
+              <p>✉️ {cms.email}</p>
             </div>
           </div>
           <ContactFormWidget />

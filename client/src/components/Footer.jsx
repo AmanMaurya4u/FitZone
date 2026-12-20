@@ -1,25 +1,31 @@
 import { Link } from 'react-router-dom';
 import { Dumbbell, Mail, Phone, MapPin, Github, Linkedin, Twitter } from 'lucide-react';
-
-const SOCIAL_LINKS = [
-  {
-    name: 'GitHub',
-    href: 'https://github.com/AmanMaurya4u',
-    icon: Github,
-  },
-  {
-    name: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/aman-maurya-b282412b4/',
-    icon: Linkedin,
-  },
-  {
-    name: 'X (Twitter)',
-    href: 'https://x.com/AmanMau06',
-    icon: Twitter,
-  },
-];
+import {
+  useWebsiteContent,
+  DEFAULT_WEBSITE_CONTENT,
+  safeExternalUrl,
+} from '../hooks/useWebsiteContent';
 
 export default function Footer() {
+  const cms = useWebsiteContent();
+  const socialLinks = [
+    {
+      name: 'GitHub',
+      href: safeExternalUrl(cms.socialLinks?.github, DEFAULT_WEBSITE_CONTENT.socialLinks.github),
+      icon: Github,
+    },
+    {
+      name: 'LinkedIn',
+      href: safeExternalUrl(cms.socialLinks?.linkedin, DEFAULT_WEBSITE_CONTENT.socialLinks.linkedin),
+      icon: Linkedin,
+    },
+    {
+      name: 'X (Twitter)',
+      href: safeExternalUrl(cms.socialLinks?.twitter, DEFAULT_WEBSITE_CONTENT.socialLinks.twitter),
+      icon: Twitter,
+    },
+  ];
+
   return (
     <footer className="bg-[#070707] border-t border-white/10 pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -34,11 +40,10 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-neutral-400 text-sm leading-relaxed mb-5">
-              High-performance strength, conditioning, and recovery club engineered for
-              athletes and everyday lifters committed to building their strongest self.
+              {cms.footerDescription || DEFAULT_WEBSITE_CONTENT.footerDescription}
             </p>
             <div className="flex items-center gap-3">
-              {SOCIAL_LINKS.map(({ name, href, icon: Icon }) => (
+              {socialLinks.map(({ name, href, icon: Icon }) => (
                 <a
                   key={name}
                   href={href}
@@ -87,18 +92,18 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-neutral-400">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#C6FF00] shrink-0 mt-0.5" />
-                <span>Matihari, Lucknow, Uttar Pradesh</span>
+                <span>{cms.address || DEFAULT_WEBSITE_CONTENT.address}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#C6FF00] shrink-0" />
-                <span>+91 9170353158</span>
+                <span>{cms.phone || DEFAULT_WEBSITE_CONTENT.phone}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#C6FF00] shrink-0" />
-                <span>mauryaman917035@gmail.com</span>
+                <span>{cms.email || DEFAULT_WEBSITE_CONTENT.email}</span>
               </li>
               <li className="text-xs text-neutral-500 pt-1">
-                Mon – Sun: 5:00 AM – 11:00 PM
+                {cms.openingHours || DEFAULT_WEBSITE_CONTENT.openingHours}
               </li>
             </ul>
           </div>
