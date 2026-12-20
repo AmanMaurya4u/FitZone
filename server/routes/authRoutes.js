@@ -10,6 +10,11 @@ import {
 import { protect, requireDatabase } from '../middleware/authMiddleware.js';
 import { validateRequest } from '../middleware/validateMiddleware.js';
 import {
+  loginIpLimiter,
+  registerLimiter,
+  forgotPasswordLimiter,
+} from '../middleware/rateLimitMiddleware.js';
+import {
   registerValidation,
   loginValidation,
   forgotPasswordValidation,
@@ -20,11 +25,17 @@ const router = express.Router();
 
 router.use(requireDatabase);
 
-router.post('/register', registerValidation, validateRequest, register);
-router.post('/login', loginValidation, validateRequest, login);
+router.post('/register', registerLimiter, registerValidation, validateRequest, register);
+router.post('/login', loginIpLimiter, loginValidation, validateRequest, login);
 router.post('/logout', logout);
 router.get('/me', protect, getMe);
-router.post('/forgot-password', forgotPasswordValidation, validateRequest, forgotPassword);
+router.post(
+  '/forgot-password',
+  forgotPasswordLimiter,
+  forgotPasswordValidation,
+  validateRequest,
+  forgotPassword
+);
 router.post('/reset-password/:token', resetPasswordValidation, validateRequest, resetPassword);
 
 export default router;
