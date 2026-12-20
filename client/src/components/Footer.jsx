@@ -66,15 +66,15 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-neutral-400">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#C6FF00] shrink-0 mt-0.5" />
-                <span>24/7 Power District, Indiranagar, Bengaluru 560038</span>
+                <span>Matihari, लखनऊ, उत्तर प्रदेश</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#C6FF00] shrink-0" />
-                <span>+91 98765 43210</span>
+                <span>+91 9170353158</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#C6FF00] shrink-0" />
-                <span>support@fitzone.in</span>
+                <span>mauryaman917035@gmail.com</span>
               </li>
               <li className="text-xs text-neutral-500 pt-1">
                 Mon – Sun: 5:00 AM – 11:00 PM
