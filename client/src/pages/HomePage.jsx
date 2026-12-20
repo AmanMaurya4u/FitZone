@@ -527,9 +527,9 @@ export default function HomePage() {
               training? Send us an enquiry and our team will respond promptly.
             </p>
             <div className="space-y-3 text-sm text-neutral-300">
-              <p>📍 24/7 Power District, Indiranagar, Bengaluru 560038</p>
-              <p>📞 +91 98765 43210</p>
-              <p>✉️ support@fitzone.in</p>
+              <p>📍 Matihari, लखनऊ, उत्तर प्रदेश</p>
+              <p>📞 +91 9170353158</p>
+              <p>✉️ mauryaman917035@gmail.com</p>
             </div>
           </div>
           <ContactFormWidget />
