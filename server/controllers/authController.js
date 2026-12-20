@@ -23,21 +23,79 @@ export const register = asyncHandler(async (req, res, next) => {
   sendAuthCookie(res, user, 201, 'Registration successful! Welcome to FitZone.');
 });
 
-export const login = asyncHandler(async (req, res, next) => {
-  const { email, password } = req.body;
+const maskEmail = (email = '') => {
+  const [local, domain] = String(email).split('@');
+  if (!domain) return '***';
+  return `${local.slice(0, 2)}***@${domain}`;
+};
 
-  const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+export const login = asyncHandler(async (req, res, next) => {
+  const normalizedEmail = String(req.body.email || '').trim().toLowerCase();
+  const { password } = req.body;
+
+  const maxAttempts = Number(process.env.RATE_LIMIT_LOGIN_MAX || 5);
+  const cooldownMs = Number(process.env.RATE_LIMIT_LOGIN_WINDOW_MS || 15 * 60 * 1000);
+
+  const user = await User.findOne({ email: normalizedEmail }).select('+password');
   if (!user) {
+    console.warn(`[Security] Failed login for unknown email ${maskEmail(normalizedEmail)} from IP ${req.ip}`);
     return next(new AppError('Invalid email or password.', 401));
   }
 
-  if (!user.isActive) {
+  if (user.isDeleted || !user.isActive) {
     return next(new AppError('Your account has been deactivated. Contact FitZone support.', 403));
+  }
+
+  // Enforce active account-level cooldown
+  if (user.lockUntil && user.lockUntil.getTime() > Date.now()) {
+    const retryAfterSeconds = Math.max(
+      1,
+      Math.ceil((user.lockUntil.getTime() - Date.now()) / 1000)
+    );
+    res.set('Retry-After', String(retryAfterSeconds));
+    console.warn(
+      `[Security] Blocked login attempt during cooldown for ${maskEmail(normalizedEmail)} from IP ${req.ip} (retryAfter=${retryAfterSeconds}s)`
+    );
+    return res.status(429).json({
+      success: false,
+      message: 'Too many failed login attempts. Please wait before trying again.',
+      retryAfterSeconds,
+    });
   }
 
   const isMatch = await user.comparePassword(password);
   if (!isMatch) {
+    const cooldownExpired = user.lockUntil && user.lockUntil.getTime() <= Date.now();
+    user.failedLoginAttempts = cooldownExpired ? 1 : (user.failedLoginAttempts || 0) + 1;
+
+    if (user.failedLoginAttempts >= maxAttempts) {
+      user.lockUntil = new Date(Date.now() + cooldownMs);
+      await user.save({ validateBeforeSave: false });
+      const retryAfterSeconds = Math.max(1, Math.ceil(cooldownMs / 1000));
+      res.set('Retry-After', String(retryAfterSeconds));
+      console.warn(
+        `[Security] Account temporarily restricted (${user.failedLoginAttempts}/${maxAttempts} failures) for ${maskEmail(normalizedEmail)} from IP ${req.ip}`
+      );
+      return res.status(429).json({
+        success: false,
+        message: 'Too many failed login attempts. Please wait before trying again.',
+        retryAfterSeconds,
+      });
+    }
+
+    user.lockUntil = null;
+    await user.save({ validateBeforeSave: false });
+    console.warn(
+      `[Security] Failed login (${user.failedLoginAttempts}/${maxAttempts}) for ${maskEmail(normalizedEmail)} from IP ${req.ip}`
+    );
     return next(new AppError('Invalid email or password.', 401));
+  }
+
+  // Reset failure counter and restriction on successful login
+  if (user.failedLoginAttempts > 0 || user.lockUntil) {
+    user.failedLoginAttempts = 0;
+    user.lockUntil = null;
+    await user.save({ validateBeforeSave: false });
   }
 
   sendAuthCookie(res, user, 200, 'Logged in successfully.');
