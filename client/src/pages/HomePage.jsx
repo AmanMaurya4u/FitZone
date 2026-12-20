@@ -527,7 +527,7 @@ export default function HomePage() {
               training? Send us an enquiry and our team will respond promptly.
             </p>
             <div className="space-y-3 text-sm text-neutral-300">
-              <p>📍 Matihari, लखनऊ, उत्तर प्रदेश</p>
+              <p>📍 Matihari, Lucknow, Uttar Pradesh</p>
               <p>📞 +91 9170353158</p>
               <p>✉️ mauryaman917035@gmail.com</p>
             </div>
