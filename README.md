@@ -1,5 +1,11 @@
 # FitZone — Full-Stack Gym Membership & Club Management Platform
 
+[![React](https://img.shields.io/badge/Frontend-React%2018%20%2B%20Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Node.js](https://img.shields.io/badge/Backend-Node.js%20%2B%20Express-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![MongoDB Atlas](https://img.shields.io/badge/Database-MongoDB%20Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
+[![Tailwind CSS](https://img.shields.io/badge/Styling-Tailwind%20CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Razorpay](https://img.shields.io/badge/Payments-Razorpay%20Test%20Mode-0C2451?style=for-the-badge&logo=razorpay&logoColor=white)](https://razorpay.com/)
+
 A production-ready **MERN** (MongoDB Atlas, Express.js, React 18 + Vite, Node.js) gym membership and club operations platform built with a **Black (`#0A0A0A`) & Neon Green (`#C6FF00`)** athletic aesthetic, `Bebas Neue` + `Inter` typography, **JWT HTTP-only cookie authentication**, **Razorpay Test Mode** checkout with server-side signature & webhook verification, **granular RBAC**, **2FA TOTP security**, **QR-based attendance**, **dynamic Website CMS**, **PDFKit receipts**, and a **full-featured Admin Analytics Dashboard**.
 
 ---
@@ -7,6 +13,9 @@ A production-ready **MERN** (MongoDB Atlas, Express.js, React 18 + Vite, Node.js
 ## Table of Contents
 
 - [Architecture Overview](#architecture-overview)
+- [Database Connection & ER Diagram](#database-connection--er-diagram)
+- [End-to-End Workflows](#end-to-end-workflows)
+- [Screenshots](#screenshots)
 - [Project Directory Structure](#project-directory-structure)
 - [Technology Stack](#technology-stack)
 - [Membership Plans (INR)](#membership-plans-inr)
@@ -51,6 +60,120 @@ flowchart LR
 - **Server-Authoritative Pricing & Coupons**: Membership prices and coupon discounts are calculated exclusively on the backend from MongoDB records; client-supplied totals are never trusted.
 - **Idempotent Payment & Coupon Lifecycle**: Atomic coupon reservations (`reservedCount` / `usedCount`), unique `Membership.payment` index, Razorpay `payments.fetch()` validation, and raw-body HMAC webhook verification prevent duplicate activations or race conditions.
 - **Granular RBAC + Staff Session Tracking**: Staff access is governed by 6 system roles and 15 fine-grained permissions enforced on every backend route, backed by `AdminSession` idle timeouts and optional TOTP 2FA.
+
+---
+
+## Database Connection & ER Diagram
+
+### How MongoDB Atlas Connects (`server/config/db.js`)
+1. `server.js` invokes `connectDB()` on startup using `MONGO_URI` from `server/.env`.
+2. `connectDB()` configures Mongoose with automatic **exponential retry/backoff** on transient startup failures and exposes live connection health (`readyState`, `host`, `lastError`) via `GET /api/health`.
+3. Once connected, `seedDatabaseIfEmpty()` runs idempotently to:
+   - Sync the 6 RBAC system roles (`syncSystemRolePermissions()`)
+   - Seed default membership plans (₹499 / ₹2,994 / ₹5,988), trainers, and gallery items if empty
+   - Optionally bootstrap the initial admin account if `ADMIN_EMAIL` / `ADMIN_PASSWORD` are set.
+4. All `/api/*` routes (except `/api/health`) pass through `requireDatabase`, returning `503` cleanly if Atlas is unreachable instead of crashing the server.
+
+### Entity-Relationship (ER) Diagram
+
+```mermaid
+erDiagram
+    User ||--o{ Membership : "subscribes to"
+    User ||--o{ Payment : "makes"
+    User ||--o{ Attendance : "checks in"
+    User ||--o{ FitnessLog : "logs workouts/macros"
+    User ||--o{ Notification : "receives"
+    User ||--o{ AdminSession : "holds staff sessions"
+    User ||--o{ AuditLog : "performs admin actions"
+    User }o--|| Role : "assigned role"
+    User }o--o| Trainer : "assignedTrainer"
+
+    MembershipPlan ||--o{ Membership : "defines"
+    MembershipPlan ||--o{ Payment : "priced by"
+
+    Payment ||--|| Membership : "activates (unique)"
+    Payment }o--o| Coupon : "applies discount"
+    Payment ||--o{ Refund : "refunded via"
+
+    Trainer ||--o{ Attendance : "oversees"
+```
+
+---
+
+## End-to-End Workflows
+
+### 1. Authentication, 2FA & Staff Session Workflow
+```mermaid
+sequenceDiagram
+    participant C as React Client
+    participant A as AuthController
+    participant RL as RateLimiter + User DB
+    participant S as AdminSession + RBAC
+
+    C->>A: POST /api/auth/login (email, password)
+    A->>RL: Check IP & normalized email lockouts
+    RL-->>A: Allowed (or 429 + Retry-After)
+    A->>A: Verify bcrypt password hash
+    alt Staff has 2FA enabled
+        A-->>C: 200 { requiresTwoFactor: true, tempToken }
+        C->>A: POST /api/auth/verify-2fa (tempToken, TOTP/recovery code)
+    end
+    A->>S: Create AdminSession (sid) + load Role permissions
+    A-->>C: Set HttpOnly Cookie (fitzone_token) + Safe User JSON
+```
+
+### 2. Razorpay Test Mode Checkout, Coupon & Webhook Workflow
+```mermaid
+sequenceDiagram
+    participant U as CheckoutPage
+    participant P as PaymentController
+    participant DB as MongoDB (Coupon/Payment/Membership)
+    participant RZP as Razorpay API
+
+    U->>P: POST /api/payments/create-order (planId, couponCode)
+    P->>DB: Fetch plan price & atomically reserve Coupon
+    P->>RZP: orders.create(amountInPaise, receipt)
+    P->>DB: Create Payment (status: created)
+    P-->>U: Return orderId, amount, keyId & normalized +91 mobile
+    U->>RZP: Open Razorpay Test Checkout Modal
+    RZP-->>U: razorpay_order_id, razorpay_payment_id, signature
+    U->>P: POST /api/payments/verify
+    P->>P: Verify HMAC SHA256 signature
+    P->>RZP: payments.fetch() -> confirm captured & amount
+    P->>DB: Mark Payment captured, settle Coupon, activate Membership once
+    P-->>U: 200 Membership Activated + PDF Receipt Ready
+    RZP-->>P: POST /api/payments/webhook (raw body + x-razorpay-signature)
+    P->>DB: Idempotent reconciliation
+```
+
+### 3. QR Attendance Check-In & Replay Prevention Workflow
+```mermaid
+sequenceDiagram
+    participant M as Member Dashboard
+    participant A as AttendanceController
+    participant S as Admin Scanner
+
+    M->>A: GET /api/user/attendance/qr
+    A-->>M: Time-limited HMAC-signed QR token (uid + nonce + exp)
+    S->>A: POST /api/admin/attendance/qr-scan (qrToken)
+    A->>A: Verify HMAC signature & expiry
+    A->>A: Verify active Membership & reject replayed nonce / duplicate check-in
+    A-->>S: 201 Check-in recorded
+```
+
+---
+
+## Screenshots
+
+> **Note:** Add full-page screenshots (`home.png`, `plans.png`, `user-dashboard.png`, `admin-dashboard.png`) inside `docs/screenshots/` to display them automatically below on GitHub.
+
+| Home Page | Membership Plans |
+| :---: | :---: |
+| ![FitZone Home](docs/screenshots/home.png) | ![FitZone Plans](docs/screenshots/plans.png) |
+
+| Member Dashboard | Admin Dashboard |
+| :---: | :---: |
+| ![FitZone User Dashboard](docs/screenshots/user-dashboard.png) | ![FitZone Admin Dashboard](docs/screenshots/admin-dashboard.png) |
 
 ---
 
