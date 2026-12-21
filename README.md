@@ -364,8 +364,8 @@ FitZone/
 | Plan | Duration | Price | Highlight |
 | --- | --- | --- | --- |
 | **Monthly Membership** | 1 Month | ₹499 | Flexible monthly access |
-| **Half-Yearly Membership** | 6 Months | ₹2,994 | **Recommended** badge |
-| **Yearly Membership** | 12 Months | ₹5,988 | Full-year elite pass |
+| **Half-Yearly Membership** | 6 Months | ₹2,999 | **Recommended** badge |
+| **Yearly Membership** | 12 Months | ₹5,999 | Full-year elite pass |
 
 ---
 
